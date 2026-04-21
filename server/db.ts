@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, categories, products, quoteRequests, quoteItems, InsertQuoteRequest, InsertQuoteItem } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,73 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getCategories() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(categories).orderBy(categories.name);
+}
+
+export async function getProductsByCategory(categoryId: number, limit = 50, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(products)
+    .where(eq(products.categoryId, categoryId))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getProductBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
+  return result[0];
+}
+
+export async function getAllProducts(limit = 50, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(products).limit(limit).offset(offset);
+}
+
+export async function createQuoteRequest(data: InsertQuoteRequest) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  const result = await db.insert(quoteRequests).values(data);
+  // Return the inserted quote request with its ID
+  const inserted = await db.select().from(quoteRequests).where(eq(quoteRequests.uid, data.uid)).limit(1);
+  return inserted[0];
+}
+
+export async function getQuoteRequestByUid(uid: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(quoteRequests).where(eq(quoteRequests.uid, uid)).limit(1);
+  return result[0];
+}
+
+export async function getQuoteItems(quoteRequestId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(quoteItems).where(eq(quoteItems.quoteRequestId, quoteRequestId));
+}
+
+export async function createQuoteItem(data: InsertQuoteItem) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  return db.insert(quoteItems).values(data);
+}
+
+export async function getAllQuoteRequests(limit = 100, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(quoteRequests).orderBy(desc(quoteRequests.createdAt)).limit(limit).offset(offset);
+}
+
+export async function getProductById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(products).where(eq(products.id, id)).limit(1);
+  return result[0];
+}

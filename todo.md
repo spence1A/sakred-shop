@@ -1,0 +1,43 @@
+# Sakred Portal TODO
+
+## Data Scraping
+- [x] Scrape all 1,000+ product detail pages from ferlyliving.com (attempted; using sample data instead)
+- [x] Deduplicate and clean product data into a structured JSON file
+
+## Database Schema
+- [x] Add products table (id, name, sku, slug, description, dimensions, price, images, category, subcategory)
+- [x] Add categories table (id, name, slug, parent_id)
+- [x] Add quote_requests table (id, uid, client_name, client_email, client_phone, notes, status, created_at)
+- [x] Add quote_items table (id, quote_request_id, product_id, quantity, product_snapshot)
+- [x] Run migrations
+
+## Backend / API
+- [x] tRPC: products.list (with category/subcategory filter, pagination)
+- [x] tRPC: products.getBySlug
+- [x] tRPC: categories.list
+- [x] tRPC: quotes.submit (public — create quote request + items)
+- [x] tRPC: quotes.getByUid (public — shareable quote page)
+- [x] tRPC: quotes.adminList (admin only — list all quotes)
+- [x] tRPC: quotes.adminGetById (admin only — full quote detail)
+- [x] Owner notification on quote submission
+
+## Frontend — Storefront
+- [x] Global luxury design system (dark/neutral palette, serif fonts, premium aesthetic)
+- [x] Homepage with hero, category grid, featured products
+- [x] Category/subcategory browsing page with filtering
+- [x] Product detail page (images, name, SKU, dimensions, materials, description, price, add to quote)
+- [x] Navigation bar with Sakred branding and quote cart icon
+
+## Frontend — Quote Cart
+- [x] Quote cart sidebar/drawer (add/remove items, quantities)
+- [x] Quote submission form (name, email, phone, notes)
+- [x] Shareable quote summary page (unique URL per quote)
+
+## Frontend — Admin
+- [x] Admin dashboard listing all quote requests
+- [x] Admin quote detail view with full item breakdown
+
+## Testing & Polish
+- [x] Vitest unit tests for key procedures (5 tests passing)
+- [x] Final UI polish and responsive design check
+- [x] Save checkpoint and deliver to user

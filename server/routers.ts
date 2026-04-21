@@ -1,10 +1,24 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import { nanoid } from "nanoid";
+import {
+  getCategories,
+  getProductsByCategory,
+  getProductBySlug,
+  getAllProducts,
+  createQuoteRequest,
+  getQuoteRequestByUid,
+  getQuoteItems,
+  createQuoteItem,
+  getAllQuoteRequests,
+  getProductById,
+} from "./db";
+import { notifyOwner } from "./_core/notification";
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -17,12 +31,162 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // Products & Categories
+  categories: router({
+    list: publicProcedure.query(async () => {
+      return getCategories();
+    }),
+  }),
+
+  products: router({
+    list: publicProcedure
+      .input(
+        z.object({
+          categoryId: z.number().optional(),
+          limit: z.number().default(50),
+          offset: z.number().default(0),
+        })
+      )
+      .query(async ({ input }) => {
+        if (input.categoryId) {
+          return getProductsByCategory(input.categoryId, input.limit, input.offset);
+        }
+        return getAllProducts(input.limit, input.offset);
+      }),
+
+    getBySlug: publicProcedure
+      .input(z.object({ slug: z.string() }))
+      .query(async ({ input }) => {
+        const product = await getProductBySlug(input.slug);
+        if (!product) throw new Error("Product not found");
+        // Parse JSON fields
+        return {
+          ...product,
+          images: product.images ? JSON.parse(product.images) : [],
+          additionalInfo: product.additionalInfo ? JSON.parse(product.additionalInfo) : {},
+        };
+      }),
+  }),
+
+  // Quotes
+  quotes: router({
+    submit: publicProcedure
+      .input(
+        z.object({
+          clientName: z.string().min(1),
+          clientEmail: z.string().email(),
+          clientPhone: z.string().optional(),
+          notes: z.string().optional(),
+          items: z.array(
+            z.object({
+              productId: z.number(),
+              quantity: z.number().min(1),
+            })
+          ),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const uid = nanoid(12);
+        
+        // Create quote request
+        const quoteReq = await createQuoteRequest({
+          uid,
+          clientName: input.clientName,
+          clientEmail: input.clientEmail,
+          clientPhone: input.clientPhone || null,
+          notes: input.notes || null,
+        });
+
+        if (!quoteReq || !quoteReq.id) {
+          throw new Error('Failed to create quote request');
+        }
+        const quoteId = quoteReq.id;
+
+    // Add items
+        for (const item of input.items) {
+          const product = await getProductById(item.productId);
+          if (!product) continue;
+
+          const images = product.images ? JSON.parse(product.images) : [];
+          await createQuoteItem({
+            quoteRequestId: quoteId,
+            productId: item.productId,
+            quantity: item.quantity,
+            productSnapshot: JSON.stringify({
+              name: product.name,
+              sku: product.sku,
+              price: product.price,
+              images: images,
+            }),
+          });
+        }
+
+        // Notify owner
+        try {
+          await notifyOwner({
+            title: "New Quote Request from Sakred",
+            content: `${input.clientName} (${input.clientEmail}) submitted a quote request with ${input.items.length} items.\n\nView: https://sakred.manus.space/admin/quotes/${uid}`,
+          });
+        } catch (err) {
+          console.error("Failed to notify owner:", err);
+        }
+
+        return { uid, quoteId };
+      }),
+
+    getByUid: publicProcedure
+      .input(z.object({ uid: z.string() }))
+      .query(async ({ input }) => {
+        const quoteReq = await getQuoteRequestByUid(input.uid);
+        if (!quoteReq) throw new Error("Quote not found");
+
+        const items = await getQuoteItems(quoteReq.id);
+        const itemsWithProducts = await Promise.all(
+          items.map(async (item) => ({
+            ...item,
+            productSnapshot: item.productSnapshot ? JSON.parse(item.productSnapshot) : {},
+          }))
+        );
+
+        return {
+          ...quoteReq,
+          items: itemsWithProducts,
+        };
+      }),
+
+    adminList: protectedProcedure
+      .input(
+        z.object({
+          limit: z.number().default(50),
+          offset: z.number().default(0),
+        })
+      )
+      .query(async ({ input, ctx }) => {
+        if (ctx.user?.role !== "admin") throw new Error("Unauthorized");
+        return getAllQuoteRequests(input.limit, input.offset);
+      }),
+
+    adminGetById: protectedProcedure
+      .input(z.object({ uid: z.string() }))
+      .query(async ({ input, ctx }) => {
+        if (ctx.user?.role !== "admin") throw new Error("Unauthorized");
+        const quoteReq = await getQuoteRequestByUid(input.uid);
+        if (!quoteReq) throw new Error("Quote not found");
+
+        const items = await getQuoteItems(quoteReq.id);
+        const itemsWithProducts = await Promise.all(
+          items.map(async (item) => ({
+            ...item,
+            productSnapshot: item.productSnapshot ? JSON.parse(item.productSnapshot) : {},
+          }))
+        );
+
+        return {
+          ...quoteReq,
+          items: itemsWithProducts,
+        };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

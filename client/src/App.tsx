@@ -5,12 +5,24 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Catalog from "./pages/Catalog";
+import ProductDetail from "./pages/ProductDetail";
+import QuoteCart from "./pages/QuoteCart";
+import QuoteSummary from "./pages/QuoteSummary";
+import AdminQuotes from "./pages/AdminQuotes";
+import AdminQuoteDetail from "./pages/AdminQuoteDetail";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/catalog"} component={Catalog} />
+      <Route path={"/product/:slug"} component={ProductDetail} />
+      <Route path={"/quote-cart"} component={QuoteCart} />
+      <Route path={"/quote/:uid"} component={QuoteSummary} />
+      <Route path={"/admin/quotes"} component={AdminQuotes} />
+      <Route path={"/admin/quotes/:uid"} component={AdminQuoteDetail} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
@@ -27,8 +39,7 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider
-        defaultTheme="light"
-        // switchable
+        defaultTheme="dark"
       >
         <TooltipProvider>
           <Toaster />
