@@ -4,6 +4,8 @@ export interface QuoteCartItem {
   productId: number;
   quantity: number;
   productName: string;
+  productImage?: string;
+  productSlug?: string;
 }
 
 const STORAGE_KEY = "sakred_quote_cart";

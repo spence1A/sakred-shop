@@ -2,11 +2,58 @@ import { useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { ChevronLeft, Plus, Minus, ShoppingCart, Check } from "lucide-react";
+import { ChevronLeft, Plus, Minus, ShoppingCart, Check, Info } from "lucide-react";
 import { useQuoteCart } from "@/hooks/useQuoteCart";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+/**
+ * Parses a raw description string into structured sections.
+ * Ferly descriptions often contain dimension info, care instructions, and features
+ * all run together in one paragraph. This splits them into readable chunks.
+ */
+function parseDescription(raw: string): { dimensions?: string; features: string[]; care: string[]; notes: string[] } {
+  if (!raw) return { features: [], care: [], notes: [] };
+
+  // Decode HTML entities
+  const decoded = raw
+    .replace(/&#8221;/g, '"')
+    .replace(/&#8220;/g, '"')
+    .replace(/&#8217;/g, "'")
+    .replace(/&#8216;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .trim();
+
+  // Split on common sentence boundaries that Ferly uses
+  const sentences = decoded
+    .split(/(?<=[a-z0-9"')])(?=[A-Z])/)
+    .flatMap(s => s.split(/\s{2,}/))
+    .map(s => s.trim())
+    .filter(s => s.length > 3);
+
+  let dimensions: string | undefined;
+  const features: string[] = [];
+  const care: string[] = [];
+  const notes: string[] = [];
+
+  for (const sentence of sentences) {
+    const lower = sentence.toLowerCase();
+    // Dimension lines
+    if (/^size:|^\d+[\d\s"'×xX\/\-\.]+[HWDhwd]|cm$|inch|diam\.|diameter/.test(sentence)) {
+      dimensions = sentence;
+    } else if (/wipe|clean|dry cloth|sunlight|heat|moisture|protect|avoid|care/.test(lower)) {
+      care.push(sentence);
+    } else if (/safety|standard|industry|mandatory|regulation/.test(lower)) {
+      notes.push(sentence);
+    } else if (sentence.length > 10) {
+      features.push(sentence);
+    }
+  }
+
+  return { dimensions, features, care, notes };
+}
 
 export default function ProductDetail() {
   const [location] = useLocation();
@@ -52,13 +99,15 @@ export default function ProductDetail() {
   }
 
   const images: string[] = product.images || [];
-  const additionalInfo: Record<string, unknown> = product.additionalInfo || {};
+  const parsed = parseDescription(product.description || "");
 
   const handleAddToCart = () => {
     addItem({
       productId: product.id,
       quantity,
       productName: product.name,
+      productImage: images[0] || undefined,
+      productSlug: product.slug,
     });
     setAdded(true);
     toast.success(`Added to quote cart`, {
@@ -131,47 +180,79 @@ export default function ProductDetail() {
               </p>
             )}
 
+            {/* Price */}
             {product.price ? (
-              <p className="text-2xl font-semibold text-accent mb-8">{product.price}</p>
+              <div className="mb-6">
+                <p className="text-2xl font-semibold text-accent">{product.price}</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Final pricing and shipping will be confirmed with your quote.
+                </p>
+              </div>
             ) : (
-              <p className="text-sm text-muted-foreground italic mb-8">
-                Pricing available upon request
-              </p>
+              <div className="mb-6 bg-card border border-border rounded-lg px-4 py-3">
+                <p className="text-sm font-medium">Pricing available upon request</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Submit a quote to receive pricing, lead time, and shipping options.
+                </p>
+              </div>
             )}
 
             {/* Divider */}
-            <div className="border-t border-border mb-8" />
+            <div className="border-t border-border mb-6" />
 
-            {product.dimensions && (
-              <div className="mb-6">
-                <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-2">Dimensions</h3>
-                <p className="text-sm leading-relaxed">{product.dimensions}</p>
-              </div>
-            )}
-
-            {product.description && (
-              <div className="mb-6">
-                <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-2">Description</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{product.description}</p>
-              </div>
-            )}
-
-            {Object.keys(additionalInfo).length > 0 && (
-              <div className="mb-6">
-                <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3">Details</h3>
-                <div className="space-y-2 border border-border rounded-lg p-4">
-                  {Object.entries(additionalInfo).map(([key, value]) => (
-                    <div key={key} className="flex justify-between text-sm">
-                      <span className="text-muted-foreground capitalize">{key}</span>
-                      <span className="font-medium">{String(value)}</span>
-                    </div>
-                  ))}
+            {/* Structured description */}
+            <div className="space-y-5 mb-6">
+              {/* Dimensions — from parsed or product.dimensions field */}
+              {(product.dimensions || parsed.dimensions) && (
+                <div>
+                  <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-2 font-semibold">Dimensions</h3>
+                  <p className="text-sm leading-relaxed text-foreground/90">
+                    {product.dimensions || parsed.dimensions}
+                  </p>
                 </div>
-              </div>
-            )}
+              )}
+
+              {/* Features / description */}
+              {parsed.features.length > 0 && (
+                <div>
+                  <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-2 font-semibold">About This Piece</h3>
+                  <ul className="space-y-1.5">
+                    {parsed.features.map((f, i) => (
+                      <li key={i} className="text-sm leading-relaxed text-foreground/80 flex gap-2">
+                        <span className="text-accent mt-1 shrink-0">·</span>
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Care instructions */}
+              {parsed.care.length > 0 && (
+                <div>
+                  <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-2 font-semibold">Care</h3>
+                  <ul className="space-y-1.5">
+                    {parsed.care.map((c, i) => (
+                      <li key={i} className="text-sm leading-relaxed text-foreground/80 flex gap-2">
+                        <span className="text-accent mt-1 shrink-0">·</span>
+                        <span>{c}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* Disclaimer */}
+            <div className="flex gap-2 bg-muted/40 border border-border rounded-lg px-4 py-3 mb-6">
+              <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                All pricing, availability, lead times, and shipping costs will be provided following quote submission. Final pricing may vary based on quantity and destination.
+              </p>
+            </div>
 
             {/* Add to Quote */}
-            <div className="border-t border-border pt-8 mt-auto">
+            <div className="border-t border-border pt-6 mt-auto">
               <div className="flex items-center gap-4 mb-5">
                 <p className="text-xs tracking-widest uppercase text-muted-foreground">Quantity</p>
                 <div className="flex items-center border border-border rounded-lg overflow-hidden">

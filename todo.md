@@ -58,3 +58,12 @@
 - [x] Used WP REST API via authenticated browser to pull all 1,681 products with images
 - [x] Updated database with all 1,681 real products (all with image URLs)
 - [x] Verified images load correctly on product cards and detail pages
+
+## Phase 4 — Bug Fixes & Polish
+- [ ] Deduplicate product images (remove multiple sizes of same image, keep 5 unique images max)
+- [ ] Remove products with Chinese characters in name (duplicate entries from Ferly backend)
+- [ ] Fix description formatting (parse into structured sections: Dimensions, Materials, Care)
+- [ ] Change dark mode background from near-black to deep warm brown (Claude-style branding)
+- [ ] Add product images to quote cart view
+- [ ] Add pricing/shipping disclaimer to quote cart and product detail pages
+- [ ] Ensure products with prices display them correctly

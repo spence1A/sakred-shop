@@ -6,7 +6,7 @@ import { Link } from "wouter";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Trash2, Plus, Minus, ArrowRight } from "lucide-react";
+import { Trash2, Plus, Minus, ArrowRight, Info } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -101,13 +101,38 @@ export default function QuoteCart() {
               {items.map((item) => (
                 <div
                   key={item.productId}
-                  className="bg-card border border-border rounded-lg p-6 flex items-center justify-between gap-4"
+                  className="bg-card border border-border rounded-lg p-4 flex items-center gap-4"
                 >
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-sm leading-snug truncate">{item.productName}</h3>
+                  {/* Product image */}
+                  <div className="w-20 h-20 rounded-md overflow-hidden border border-border shrink-0 bg-muted/30">
+                    {item.productImage ? (
+                      <img
+                        src={item.productImage}
+                        alt={item.productName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground/30 text-xl">
+                        ✦
+                      </div>
+                    )}
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0">
+                  {/* Product name */}
+                  <div className="flex-1 min-w-0">
+                    {item.productSlug ? (
+                      <Link href={`/product/${item.productSlug}`}>
+                        <span className="font-semibold text-sm leading-snug hover:text-accent transition-colors cursor-pointer line-clamp-2">
+                          {item.productName}
+                        </span>
+                      </Link>
+                    ) : (
+                      <h3 className="font-semibold text-sm leading-snug line-clamp-2">{item.productName}</h3>
+                    )}
+                    <p className="text-xs text-muted-foreground mt-1">Pricing upon quote</p>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
                     {/* Quantity stepper */}
                     <div className="flex items-center border border-border rounded-lg overflow-hidden">
                       <button
@@ -135,7 +160,15 @@ export default function QuoteCart() {
                 </div>
               ))}
 
-              <div className="pt-4">
+              {/* Disclaimer */}
+              <div className="flex gap-2 bg-muted/30 border border-border rounded-lg px-4 py-3 mt-6">
+                <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Pricing, availability, lead times, and shipping costs will be provided following quote review. Final pricing may vary based on quantity and destination.
+                </p>
+              </div>
+
+              <div className="pt-2">
                 <Link href="/catalog">
                   <span className="text-xs tracking-widest uppercase text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                     ← Continue browsing
@@ -147,7 +180,10 @@ export default function QuoteCart() {
             {/* Submission form */}
             <div className="lg:col-span-1">
               <div className="bg-card border border-border rounded-lg p-8 sticky top-24">
-                <h2 className="text-xl font-bold mb-6">Your Information</h2>
+                <h2 className="text-xl font-bold mb-2">Your Information</h2>
+                <p className="text-xs text-muted-foreground mb-6">
+                  We'll send pricing and shipping details to your email.
+                </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
@@ -195,7 +231,7 @@ export default function QuoteCart() {
                     <Textarea
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Special requests, dimensions, finishes..."
+                      placeholder="Special requests, dimensions, finishes, delivery address..."
                       rows={4}
                     />
                   </div>
@@ -209,8 +245,8 @@ export default function QuoteCart() {
                     >
                       {isSubmitting ? "Submitting..." : "Submit Quote Request"}
                     </Button>
-                    <p className="text-xs text-muted-foreground text-center mt-3">
-                      We'll review your request and be in touch shortly.
+                    <p className="text-xs text-muted-foreground text-center mt-3 leading-relaxed">
+                      We'll review your request and respond with pricing and shipping options.
                     </p>
                   </div>
                 </form>
