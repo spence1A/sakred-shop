@@ -1,151 +1,226 @@
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Copy, Download } from "lucide-react";
+import { Copy, Download, Check } from "lucide-react";
 import { toast } from "sonner";
+import { useState } from "react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export default function QuoteSummary() {
   const [location] = useLocation();
-  const uid = location.split("/").pop() || "";
+  const uid = location.split("/quote/")[1] || location.split("/").pop() || "";
+  const [copied, setCopied] = useState(false);
 
   const { data: quote, isLoading } = trpc.quotes.getByUid.useQuery({ uid });
 
   const copyLink = () => {
     const url = `${window.location.origin}/quote/${uid}`;
     navigator.clipboard.writeText(url);
+    setCopied(true);
     toast.success("Quote link copied to clipboard");
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const downloadPDF = () => {
-    // TODO: Implement PDF generation
     toast.info("PDF download coming soon");
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Loading quote...</p>
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="text-4xl mb-4 animate-pulse">✦</div>
+            <p className="text-xs tracking-widest uppercase text-muted-foreground">Loading</p>
+          </div>
+        </div>
+        <Footer />
       </div>
     );
   }
 
   if (!quote) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="container py-12">
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <div className="flex-1 container py-12">
           <p className="text-muted-foreground">Quote not found</p>
         </div>
+        <Footer />
       </div>
     );
   }
 
-  const createdDate = new Date(quote.createdAt).toLocaleDateString();
+  const createdDate = new Date(quote.createdAt).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  const totalItems = quote.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container py-12">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <Navbar />
+
+      <div className="flex-1 container py-12">
         <div className="max-w-3xl mx-auto">
           {/* Header */}
           <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold mb-2">Quote Summary</h1>
-            <p className="text-muted-foreground">Quote ID: {quote.uid}</p>
+            <div className="text-3xl mb-4">✦</div>
+            <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-3">Sakred</p>
+            <h1 className="text-3xl md:text-4xl font-bold mb-2">Quote Request</h1>
+            <p className="text-sm text-muted-foreground font-mono">#{quote.uid}</p>
           </div>
 
-          {/* Quote Details */}
-          <div className="bg-card border border-border rounded-lg p-8 mb-8">
-            <div className="grid grid-cols-2 gap-8 mb-8">
+          {/* Client + Date */}
+          <div className="bg-card border border-border rounded-lg p-8 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               <div>
-                <h3 className="text-sm font-semibold text-muted-foreground mb-2">CLIENT</h3>
-                <p className="text-lg font-semibold">{quote.clientName}</p>
+                <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3">Client</p>
+                <p className="font-semibold text-lg">{quote.clientName}</p>
                 <p className="text-sm text-muted-foreground">{quote.clientEmail}</p>
                 {quote.clientPhone && (
                   <p className="text-sm text-muted-foreground">{quote.clientPhone}</p>
                 )}
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-muted-foreground mb-2">QUOTE DATE</h3>
-                <p className="text-lg font-semibold">{createdDate}</p>
-                <p className="text-sm text-muted-foreground capitalize">
-                  Status: {quote.status}
+                <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3">Submitted</p>
+                <p className="font-semibold">{createdDate}</p>
+                <p className="text-sm text-muted-foreground capitalize mt-1">
+                  Status:{" "}
+                  <span className={`font-medium ${
+                    quote.status === "pending" ? "text-amber-500" :
+                    quote.status === "quoted" ? "text-blue-500" :
+                    quote.status === "completed" ? "text-green-500" :
+                    "text-muted-foreground"
+                  }`}>
+                    {quote.status}
+                  </span>
                 </p>
               </div>
             </div>
 
             {quote.notes && (
-              <div className="border-t border-border pt-8">
-                <h3 className="text-sm font-semibold text-muted-foreground mb-2">NOTES</h3>
-                <p className="text-muted-foreground">{quote.notes}</p>
+              <div className="border-t border-border mt-6 pt-6">
+                <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-2">Notes</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{quote.notes}</p>
               </div>
             )}
           </div>
 
           {/* Items */}
-          <div className="bg-card border border-border rounded-lg overflow-hidden mb-8">
-            <div className="p-8 border-b border-border">
-              <h2 className="text-2xl font-bold">Items</h2>
+          <div className="bg-card border border-border rounded-lg overflow-hidden mb-6">
+            <div className="px-8 py-6 border-b border-border flex items-center justify-between">
+              <h2 className="text-lg font-bold">Requested Items</h2>
+              <span className="text-xs tracking-widest uppercase text-muted-foreground">
+                {totalItems} unit{totalItems !== 1 ? "s" : ""}
+              </span>
             </div>
 
             <div className="divide-y divide-border">
               {quote.items?.map((item, idx) => {
                 const snapshot = item.productSnapshot || {};
+                const images: string[] = snapshot.images || [];
                 return (
-                  <div key={idx} className="p-8 flex items-start justify-between">
-                    <div className="flex-1">
-                      <h3 className="font-semibold mb-2">{snapshot.name || "Unknown Product"}</h3>
-                      {snapshot.sku && (
-                        <p className="text-sm text-muted-foreground mb-1">SKU: {snapshot.sku}</p>
-                      )}
-                      {snapshot.price && (
-                        <p className="text-sm text-muted-foreground">{snapshot.price}</p>
+                  <div key={idx} className="px-8 py-6 flex items-start gap-6">
+                    {/* Product image */}
+                    <div className="w-16 h-16 rounded-md border border-border overflow-hidden shrink-0 bg-background">
+                      {images[0] ? (
+                        <img
+                          src={images[0]}
+                          alt={snapshot.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 text-lg">
+                          ✦
+                        </div>
                       )}
                     </div>
-                    <div className="text-right">
-                      <p className="text-lg font-semibold">Qty: {item.quantity}</p>
+
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-sm leading-snug mb-1">
+                        {snapshot.name || "Unknown Product"}
+                      </h3>
+                      {snapshot.sku && (
+                        <p className="text-xs text-muted-foreground/60 tracking-wide">
+                          SKU: {snapshot.sku}
+                        </p>
+                      )}
+                      {snapshot.price && (
+                        <p className="text-xs text-accent mt-1">{snapshot.price}</p>
+                      )}
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <p className="text-xs tracking-widest uppercase text-muted-foreground">Qty</p>
+                      <p className="text-lg font-bold">{item.quantity}</p>
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            <div className="p-8 bg-muted/30 border-t border-border">
-              <p className="text-sm text-muted-foreground">
-                Total Items: {quote.items?.reduce((sum, item) => sum + item.quantity, 0)}
+            <div className="px-8 py-4 bg-muted/20 border-t border-border">
+              <p className="text-xs text-muted-foreground tracking-widest uppercase">
+                {quote.items?.length} product type{(quote.items?.length ?? 0) !== 1 ? "s" : ""} · {totalItems} total unit{totalItems !== 1 ? "s" : ""}
               </p>
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="flex gap-4 justify-center">
-            <Button
-              variant="outline"
-              onClick={copyLink}
-              className="flex items-center gap-2"
-            >
-              <Copy className="w-4 h-4" />
-              Copy Link
-            </Button>
-            <Button
-              variant="outline"
-              onClick={downloadPDF}
-              className="flex items-center gap-2"
-            >
-              <Download className="w-4 h-4" />
-              Download PDF
-            </Button>
+          {/* Share link */}
+          <div className="bg-card border border-border rounded-lg p-8 mb-8">
+            <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3">Share This Quote</p>
+            <p className="text-sm text-muted-foreground mb-4">
+              Send this link to your manufacturer or team to share the full quote details.
+            </p>
+            <div className="bg-background border border-border rounded-lg px-4 py-3 font-mono text-xs break-all text-muted-foreground mb-4">
+              {typeof window !== "undefined" ? window.location.origin : ""}/quote/{uid}
+            </div>
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
+                onClick={copyLink}
+                className="tracking-widest uppercase text-xs"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3 h-3 mr-2" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3 mr-2" />
+                    Copy Link
+                  </>
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={downloadPDF}
+                className="tracking-widest uppercase text-xs"
+              >
+                <Download className="w-3 h-3 mr-2" />
+                Download PDF
+              </Button>
+            </div>
           </div>
 
-          {/* Share Info */}
-          <div className="mt-12 p-8 bg-card border border-border rounded-lg text-center">
-            <h3 className="font-semibold mb-2">Share This Quote</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Share the link below with your team or manufacturer
-            </p>
-            <div className="bg-background rounded p-4 font-mono text-sm break-all">
-              {window.location.origin}/quote/{uid}
-            </div>
+          {/* Continue */}
+          <div className="text-center">
+            <Link href="/catalog">
+              <span className="text-xs tracking-widest uppercase text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                ← Continue Browsing
+              </span>
+            </Link>
           </div>
         </div>
       </div>
+
+      <Footer />
     </div>
   );
 }

@@ -3,10 +3,11 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { useEffect } from "react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export default function AdminQuotes() {
   const { user, loading } = useAuth();
-
   const { data: quotes } = trpc.quotes.adminList.useQuery({ limit: 100 });
 
   useEffect(() => {
@@ -17,80 +18,107 @@ export default function AdminQuotes() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Loading...</p>
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="text-4xl mb-4 animate-pulse">✦</div>
+            <p className="text-xs tracking-widest uppercase text-muted-foreground">Loading</p>
+          </div>
+        </div>
+        <Footer />
       </div>
     );
   }
 
-  if (!user || user.role !== "admin") {
-    return null;
-  }
+  if (!user || user.role !== "admin") return null;
+
+  const statusColor = (status: string) => {
+    switch (status) {
+      case "pending": return "text-amber-500 bg-amber-500/10";
+      case "quoted": return "text-blue-500 bg-blue-500/10";
+      case "completed": return "text-green-500 bg-green-500/10";
+      case "cancelled": return "text-red-500 bg-red-500/10";
+      default: return "text-muted-foreground bg-muted";
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container py-12">
-        <div className="flex items-center justify-between mb-12">
-          <h1 className="text-4xl font-bold">Quote Requests</h1>
-          <Link href="/">
-            <a>
-              <Button variant="outline">Back to Home</Button>
-            </a>
-          </Link>
-        </div>
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <Navbar />
 
-        {quotes && quotes.length === 0 ? (
-          <div className="bg-card border border-border rounded-lg p-12 text-center">
-            <p className="text-muted-foreground">No quote requests yet</p>
+      <div className="border-b border-border">
+        <div className="container py-10">
+          <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-2">Admin</p>
+          <h1 className="text-3xl md:text-4xl font-bold">Quote Requests</h1>
+        </div>
+      </div>
+
+      <div className="flex-1 container py-10">
+        {!quotes || quotes.length === 0 ? (
+          <div className="text-center py-24">
+            <div className="text-4xl mb-4">✦</div>
+            <p className="text-sm tracking-widest uppercase text-muted-foreground">No quote requests yet</p>
           </div>
         ) : (
-          <div className="bg-card border border-border rounded-lg overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="px-6 py-4 text-left text-sm font-semibold">Quote ID</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold">Client Name</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold">Email</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold">Status</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold">Date</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {quotes?.map((quote) => {
-                    const date = new Date(quote.createdAt).toLocaleDateString();
-                    return (
-                      <tr key={quote.id} className="hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-4 text-sm font-mono">{quote.uid}</td>
-                        <td className="px-6 py-4 text-sm">{quote.clientName}</td>
-                        <td className="px-6 py-4 text-sm text-muted-foreground">
-                          {quote.clientEmail}
-                        </td>
-                        <td className="px-6 py-4 text-sm">
-                          <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground text-xs font-medium capitalize">
-                            {quote.status}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-sm text-muted-foreground">{date}</td>
-                        <td className="px-6 py-4 text-sm">
-                          <Link href={`/admin/quotes/${quote.uid}`}>
-                            <a>
-                              <Button variant="outline" size="sm">
+          <>
+            <p className="text-xs tracking-widest uppercase text-muted-foreground mb-6">
+              {quotes.length} request{quotes.length !== 1 ? "s" : ""}
+            </p>
+            <div className="bg-card border border-border rounded-lg overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium">Quote ID</th>
+                      <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium">Client</th>
+                      <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium hidden md:table-cell">Email</th>
+                      <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium">Status</th>
+                      <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium hidden sm:table-cell">Date</th>
+                      <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {quotes.map((quote) => {
+                      const date = new Date(quote.createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      });
+                      return (
+                        <tr key={quote.id} className="hover:bg-muted/20 transition-colors">
+                          <td className="px-6 py-4 text-xs font-mono text-muted-foreground">
+                            {quote.uid.slice(0, 8)}…
+                          </td>
+                          <td className="px-6 py-4 text-sm font-medium">{quote.clientName}</td>
+                          <td className="px-6 py-4 text-sm text-muted-foreground hidden md:table-cell">
+                            {quote.clientEmail}
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${statusColor(quote.status)}`}>
+                              {quote.status}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-sm text-muted-foreground hidden sm:table-cell">{date}</td>
+                          <td className="px-6 py-4">
+                            <Link href={`/admin/quotes/${quote.uid}`}>
+                              <Button variant="outline" size="sm" className="text-xs tracking-widest uppercase">
                                 View
                               </Button>
-                            </a>
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          </>
         )}
       </div>
+
+      <Footer />
     </div>
   );
 }

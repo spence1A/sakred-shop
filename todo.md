@@ -41,3 +41,15 @@
 - [x] Vitest unit tests for key procedures (5 tests passing)
 - [x] Final UI polish and responsive design check
 - [x] Save checkpoint and deliver to user
+
+## Phase 2 Updates
+- [x] Light/dark theme toggle via Navbar (Moon/Sun icon)
+- [x] Products without prices show "Contact for pricing"
+- [x] Shared Navbar and Footer on all pages
+- [x] Luxury product detail page redesign
+- [x] Luxury quote cart page redesign
+- [x] Luxury quote summary page with shareable link
+- [x] Luxury admin quotes dashboard
+- [x] Luxury admin quote detail page
+- [x] 382 real products seeded from Ferly Living
+- [ ] Save checkpoint v2 and deliver to user
