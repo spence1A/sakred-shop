@@ -52,4 +52,9 @@
 - [x] Luxury admin quotes dashboard
 - [x] Luxury admin quote detail page
 - [x] 382 real products seeded from Ferly Living
-- [ ] Save checkpoint v2 and deliver to user
+- [x] Save checkpoint v2 and deliver to user
+
+## Phase 3 — Image Collection
+- [x] Used WP REST API via authenticated browser to pull all 1,681 products with images
+- [x] Updated database with all 1,681 real products (all with image URLs)
+- [x] Verified images load correctly on product cards and detail pages
