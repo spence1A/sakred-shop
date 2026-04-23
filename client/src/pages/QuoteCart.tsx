@@ -6,7 +6,7 @@ import { Link } from "wouter";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Trash2, Plus, Minus, ArrowRight, ArrowLeft, Info } from "lucide-react";
+import { Trash2, Plus, Minus, ArrowRight, ArrowLeft, Clock, Ship, Palette, Layers } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -172,15 +172,69 @@ export default function QuoteCart() {
                 </div>
               ))}
 
-              {/* Disclaimer */}
-              <div className="flex gap-2 bg-muted/30 border border-border rounded-lg px-4 py-3 mt-6">
-                <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Pricing, availability, lead times, and shipping costs will be provided following quote review. Final pricing may vary based on quantity and destination.
-                </p>
+              {/* What to Expect informational panel */}
+              <div className="mt-8 border border-border/60 rounded-lg overflow-hidden">
+                <div className="bg-muted/20 border-b border-border/60 px-6 py-4">
+                  <p className="text-xs tracking-[0.25em] uppercase text-muted-foreground">Before You Submit</p>
+                  <h3 className="text-base font-semibold mt-1">What to Expect</h3>
+                </div>
+
+                <div className="divide-y divide-border/40">
+                  {/* Lead time */}
+                  <div className="flex gap-4 px-6 py-5">
+                    <div className="shrink-0 mt-0.5">
+                      <Clock className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium mb-1">45+ Day Manufacturing Lead Time</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Every piece in our collection is built to order. Please allow a minimum of 45 days for manufacturing before your order ships — and often longer for larger or more complex configurations. We'll confirm the estimated timeline in your custom quote.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Overseas manufacturing */}
+                  <div className="flex gap-4 px-6 py-5">
+                    <div className="shrink-0 mt-0.5">
+                      <Ship className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium mb-1">Custom Built & Shipped from Overseas</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        All pieces are handcrafted overseas and shipped directly to your destination. Your quote will include a full breakdown of shipping costs, estimated transit times, and delivery options to your location — so there are no surprises.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Customization */}
+                  <div className="flex gap-4 px-6 py-5">
+                    <div className="shrink-0 mt-0.5">
+                      <Palette className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium mb-1">Full Material Customization</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Your quote will include the available options for each piece — wood species and stains, fabric selections, leather grades, stone finishes, and hardware. Sakred will present the full palette of available materials so you can tailor every detail to your project before anything goes into production.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Coordination */}
+                  <div className="flex gap-4 px-6 py-5">
+                    <div className="shrink-0 mt-0.5">
+                      <Layers className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium mb-1">Coordinated Collections</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        When multiple pieces in your quote share a category — a dining table and dining chairs, for example — we can coordinate them to use the same woods, fabrics, and finishes, creating a cohesive, intentional look across your entire space wherever the manufacturer's range allows.
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-4">
                 <Link href="/catalog">
                   <span className="inline-flex items-center gap-2 text-xs tracking-widest uppercase text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                     <ArrowLeft className="w-3 h-3" />
