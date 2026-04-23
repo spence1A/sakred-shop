@@ -24,98 +24,149 @@ function LoadingSpinner() {
   );
 }
 
-/**
- * Parses a raw description string into structured sections.
- * Ferly descriptions often contain dimension info, care instructions, and features
- * all run together in one paragraph. This splits them into readable chunks.
- */
-function parseDescription(raw: string): { dimensions?: string; features: string[]; care: string[]; notes: string[] } {
-  if (!raw) return { features: [], care: [], notes: [] };
-
-  // Decode HTML entities
-  const decoded = raw
-    .replace(/&#8221;/g, '"')
-    .replace(/&#8220;/g, '"')
-    .replace(/&#8217;/g, "'")
-    .replace(/&#8216;/g, "'")
-    .replace(/&amp;/g, '&')
-    .replace(/&nbsp;/g, ' ')
+/** Decode common HTML entities used by WooCommerce */
+function decodeEntities(str: string): string {
+  return str
+    .replace(/&#8221;/g, "\u201d")
+    .replace(/&#8220;/g, "\u201c")
+    .replace(/&#8217;/g, "\u2019")
+    .replace(/&#8216;/g, "\u2018")
+    .replace(/&#189;/g, "\u00bd")
+    .replace(/&#190;/g, "\u00be")
+    .replace(/&#188;/g, "\u00bc")
+    .replace(/&#8531;/g, "\u2153")
+    .replace(/&#8532;/g, "\u2154")
+    .replace(/&#8539;/g, "\u215b")
+    .replace(/&#8540;/g, "\u215c")
+    .replace(/&#8541;/g, "\u215d")
+    .replace(/&#8542;/g, "\u215e")
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
     .trim();
+}
 
-  // Split on common sentence boundaries that Ferly uses
-  const sentences = decoded
-    .split(/(?<=[a-z0-9"')])(?=[A-Z])/)
-    .flatMap(s => s.split(/\s{2,}/))
-    .map(s => s.trim())
-    .filter(s => s.length > 3);
+interface ParsedDescription {
+  /** Lines before the Size section — product highlights / short description */
+  shortLines: string[];
+  /** The full size/dimensions block (everything from Size: through dimension lines) */
+  sizeBlock: string;
+  /** Feature lines (UV-protection, all-weather, etc.) */
+  features: string[];
+  /** Certificate value e.g. "SGS & CE" */
+  certificate: string;
+  /** Warranty value */
+  warranty: string;
+  /** Any remaining lines that don't fit the above */
+  otherLines: string[];
+}
 
-  let dimensions: string | undefined;
-  const features: string[] = [];
-  const care: string[] = [];
-  const notes: string[] = [];
+/**
+ * Parses a Ferly Living product description into structured sections.
+ *
+ * Ferly descriptions follow a consistent pattern:
+ *   [optional short description lines]
+ *   Size: / Size：
+ *   [dimension lines]
+ *   [feature line — comma-separated attributes]
+ *   Certificate: ...
+ *   Warranty: ...
+ */
+function parseProductDescription(raw: string): ParsedDescription {
+  const result: ParsedDescription = {
+    shortLines: [],
+    sizeBlock: "",
+    features: [],
+    certificate: "",
+    warranty: "",
+    otherLines: [],
+  };
 
-  for (const sentence of sentences) {
-    const lower = sentence.toLowerCase();
-    // Dimension lines
-    if (/^size:|^\d+[\d\s"'×xX\/\-\.]+[HWDhwd]|cm$|inch|diam\.|diameter/.test(sentence)) {
-      dimensions = sentence;
-    } else if (/wipe|clean|dry cloth|sunlight|heat|moisture|protect|avoid|care/.test(lower)) {
-      care.push(sentence);
-    } else if (/safety|standard|industry|mandatory|regulation/.test(lower)) {
-      notes.push(sentence);
-    } else if (sentence.length > 10) {
-      features.push(sentence);
+  if (!raw) return result;
+
+  const decoded = decodeEntities(raw);
+
+  // Split into lines, normalise
+  const lines = decoded
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(l => l.length > 0);
+
+  let inSizeBlock = false;
+  const sizeLines: string[] = [];
+
+  for (const line of lines) {
+    const lower = line.toLowerCase();
+
+    // Certificate line
+    if (/^certificate\s*:/i.test(line)) {
+      result.certificate = line.replace(/^certificate\s*:\s*/i, "").trim();
+      inSizeBlock = false;
+      continue;
+    }
+
+    // Warranty line
+    if (/^warranty\s*:/i.test(line)) {
+      result.warranty = line.replace(/^warranty\s*:\s*/i, "").trim();
+      inSizeBlock = false;
+      continue;
+    }
+
+    // Size header — starts the size block
+    if (/^size[：:]/i.test(line) || /^sofa[：:]/i.test(line)) {
+      inSizeBlock = true;
+      // Keep the label if it has content after the colon
+      const afterColon = line.replace(/^(size|sofa)[：:]\s*/i, "").trim();
+      if (afterColon) sizeLines.push(afterColon);
+      continue;
+    }
+
+    if (inSizeBlock) {
+      // Dimension lines: contain numbers + units or measurement keywords
+      const isDimLine = /\d/.test(line) && /[WwHhDdLl"'×xX\/\-\.]|cm|mm|inch|diam|weight|lbs|kg/i.test(line);
+      // Feature line: comma-separated attributes (UV-protection, all-weather, etc.)
+      const isFeatureLine = (line.match(/,/g) || []).length >= 2 && !/\d{2,}/.test(line);
+      // End of size block: a plain text sentence without numbers
+      const isNarrativeLine = !isDimLine && !isFeatureLine && line.length > 20 && /[a-z]{4,}/i.test(line);
+
+      if (isDimLine) {
+        sizeLines.push(line);
+      } else if (isFeatureLine) {
+        // Feature line signals end of size block
+        inSizeBlock = false;
+        result.features.push(...line.split(",").map(f => f.trim()).filter(f => f.length > 0));
+      } else if (isNarrativeLine) {
+        // Narrative line — end size block, treat as other
+        inSizeBlock = false;
+        result.otherLines.push(line);
+      } else {
+        sizeLines.push(line);
+      }
+      continue;
+    }
+
+    // Feature line outside size block (comma-separated, no numbers)
+    const isFeatureLine = (line.match(/,/g) || []).length >= 2 && !/\d{2,}/.test(line);
+    if (isFeatureLine) {
+      result.features.push(...line.split(",").map(f => f.trim()).filter(f => f.length > 0));
+      continue;
+    }
+
+    // Anything before the size block is the short description
+    if (sizeLines.length === 0 && result.sizeBlock === "") {
+      result.shortLines.push(line);
+    } else {
+      result.otherLines.push(line);
     }
   }
 
-  return { dimensions, features, care, notes };
-}
-
-/**
- * Parses a dimensions string into individual measurement rows for a table.
- * Handles formats like: "W: 80cm H: 45cm D: 40cm" or "80 x 45 x 40 cm"
- */
-function parseDimensionRows(raw: string): Array<{ label: string; value: string }> | null {
-  if (!raw) return null;
-
-  // Try labeled format: W: 80cm H: 45cm D: 40cm or Width: 80 cm
-  const labeledPattern = /([WHDLwhd](?:idth|eight|epth|ength)?)\s*[:=]\s*([\d\.]+\s*(?:cm|mm|in|inch|"|'))/gi;
-  const labeledMatches = Array.from(raw.matchAll(labeledPattern));
-  if (labeledMatches.length >= 2) {
-    return labeledMatches.map(m => ({
-      label: expandDimLabel(m[1]),
-      value: m[2].trim(),
-    }));
-  }
-
-  // Try "Size: 80 x 45 x 40 cm" format
-  const sizeMatch = raw.match(/(?:size|dimensions?)?:?\s*([\d\.]+)\s*[×xX]\s*([\d\.]+)\s*(?:[×xX]\s*([\d\.]+))?\s*(cm|mm|in|inch|")/i);
-  if (sizeMatch) {
-    const unit = sizeMatch[4] || "cm";
-    const rows: Array<{ label: string; value: string }> = [
-      { label: "Width", value: `${sizeMatch[1]} ${unit}` },
-      { label: "Height", value: `${sizeMatch[2]} ${unit}` },
-    ];
-    if (sizeMatch[3]) rows.push({ label: "Depth", value: `${sizeMatch[3]} ${unit}` });
-    return rows;
-  }
-
-  return null;
-}
-
-function expandDimLabel(abbr: string): string {
-  const map: Record<string, string> = {
-    W: "Width", w: "Width", Width: "Width", width: "Width",
-    H: "Height", h: "Height", Height: "Height", height: "Height",
-    D: "Depth", d: "Depth", Depth: "Depth", depth: "Depth",
-    L: "Length", l: "Length", Length: "Length", length: "Length",
-  };
-  return map[abbr] || abbr;
+  result.sizeBlock = sizeLines.join("\n");
+  return result;
 }
 
 export default function ProductDetail() {
   const [location] = useLocation();
-  // Keep slug as-is from URL (the DB stores URL-encoded slugs like tv-stand-%e5%a4%8d%e5%88%b6)
   const slug = location.split("/product/")[1] || location.split("/").pop() || "";
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -160,11 +211,7 @@ export default function ProductDetail() {
 
   const rawImages: string[] = product?.images || [];
   const images = rawImages.filter((_, idx) => !failedImages.has(idx));
-  const parsed = parseDescription(product.description || "");
-
-  // Resolve dimensions: prefer the dedicated product.dimensions field, fall back to parsed
-  const rawDimensions = product.dimensions || parsed.dimensions || null;
-  const dimensionRows = rawDimensions ? parseDimensionRows(rawDimensions) : null;
+  const parsed = parseProductDescription(product.description || "");
 
   const handleAddToCart = () => {
     addItem({
@@ -175,9 +222,7 @@ export default function ProductDetail() {
       productSlug: product.slug,
     });
     setAdded(true);
-    toast.success(`Added to quote cart`, {
-      description: product.name,
-    });
+    toast.success(`Added to quote cart`, { description: product.name });
     setTimeout(() => setAdded(false), 2000);
   };
 
@@ -195,7 +240,7 @@ export default function ProductDetail() {
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-          {/* Images */}
+          {/* ── Images ── */}
           <div>
             <div className="bg-card rounded-lg border border-border overflow-hidden mb-4 aspect-square">
               {images[selectedImageIndex] ? (
@@ -206,11 +251,7 @@ export default function ProductDetail() {
                   onLoad={(e) => {
                     const img = e.target as HTMLImageElement;
                     if (img.naturalWidth === 0) {
-                      setFailedImages(prev => {
-                        const next = new Set(prev);
-                        next.add(selectedImageIndex);
-                        return next;
-                      });
+                      setFailedImages(prev => { const n = new Set(prev); n.add(selectedImageIndex); return n; });
                       if (selectedImageIndex > 0) setSelectedImageIndex(0);
                     }
                   }}
@@ -250,9 +291,8 @@ export default function ProductDetail() {
             )}
           </div>
 
-          {/* Details */}
+          {/* ── Details ── */}
           <div className="flex flex-col">
-            {/* Category label */}
             <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-4">
               Sakred Collection
             </p>
@@ -282,70 +322,91 @@ export default function ProductDetail() {
               </div>
             )}
 
-            {/* Divider */}
             <div className="border-t border-border mb-6" />
 
-            {/* Structured description */}
-            <div className="space-y-6 mb-6">
-              {/* Features / description */}
-              {parsed.features.length > 0 && (
-                <div>
-                  <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-3 font-semibold">About This Piece</h3>
-                  <ul className="space-y-2">
-                    {parsed.features.map((f, i) => (
-                      <li key={i} className="text-sm leading-relaxed text-foreground/80 flex gap-2">
-                        <span className="text-accent mt-1.5 shrink-0">
-                          <DiamondMark className="w-2 h-2" />
-                        </span>
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Care instructions */}
-              {parsed.care.length > 0 && (
-                <div>
-                  <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-3 font-semibold">Care</h3>
-                  <ul className="space-y-2">
-                    {parsed.care.map((c, i) => (
-                      <li key={i} className="text-sm leading-relaxed text-foreground/80 flex gap-2">
-                        <span className="text-accent mt-1.5 shrink-0">
-                          <DiamondMark className="w-2 h-2" />
-                        </span>
-                        <span>{c}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            {/* Specifications — dedicated clean section */}
-            {rawDimensions && (
+            {/* ── Short Description ── */}
+            {parsed.shortLines.length > 0 && (
               <div className="mb-6">
-                <div className="border-t border-border pt-6">
-                  <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-4 font-semibold">
-                    Specifications
-                  </h3>
-                  {dimensionRows ? (
-                    <table className="w-full text-sm">
-                      <tbody className="divide-y divide-border">
-                        {dimensionRows.map((row, i) => (
-                          <tr key={i}>
-                            <td className="py-2.5 pr-4 text-xs tracking-widest uppercase text-muted-foreground font-medium w-1/3">
-                              {row.label}
-                            </td>
-                            <td className="py-2.5 text-foreground/90">
-                              {row.value}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ) : (
-                    <p className="text-sm text-foreground/80 leading-relaxed">{rawDimensions}</p>
+                <ul className="space-y-2">
+                  {parsed.shortLines.map((line, i) => (
+                    <li key={i} className="text-sm leading-relaxed text-foreground/80 flex gap-2.5">
+                      <span className="text-accent mt-1.5 shrink-0">
+                        <DiamondMark className="w-2 h-2" />
+                      </span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* ── Other narrative lines (craftsmanship notes etc.) ── */}
+            {parsed.otherLines.length > 0 && (
+              <div className="mb-6">
+                <ul className="space-y-2">
+                  {parsed.otherLines.map((line, i) => (
+                    <li key={i} className="text-sm leading-relaxed text-foreground/80 flex gap-2.5">
+                      <span className="text-accent mt-1.5 shrink-0">
+                        <DiamondMark className="w-2 h-2" />
+                      </span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* ── Specifications (Size) ── */}
+            {parsed.sizeBlock && (
+              <div className="mb-6 border-t border-border pt-6">
+                <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-3 font-semibold">
+                  Specifications
+                </h3>
+                <div className="bg-card border border-border rounded-lg px-5 py-4">
+                  <pre className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap font-sans">
+                    {parsed.sizeBlock}
+                  </pre>
+                </div>
+              </div>
+            )}
+
+            {/* ── Features / Care ── */}
+            {parsed.features.length > 0 && (
+              <div className="mb-6 border-t border-border pt-6">
+                <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-3 font-semibold">
+                  Features &amp; Care
+                </h3>
+                <ul className="space-y-1.5">
+                  {parsed.features.map((f, i) => (
+                    <li key={i} className="text-sm leading-relaxed text-foreground/80 flex gap-2.5">
+                      <span className="text-accent mt-1.5 shrink-0">
+                        <DiamondMark className="w-2 h-2" />
+                      </span>
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* ── Certificate & Warranty ── */}
+            {(parsed.certificate || parsed.warranty) && (
+              <div className="mb-6 border-t border-border pt-6">
+                <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-3 font-semibold">
+                  Quality &amp; Assurance
+                </h3>
+                <div className="space-y-2">
+                  {parsed.certificate && (
+                    <div className="flex gap-3 text-sm">
+                      <span className="text-xs tracking-widest uppercase text-muted-foreground w-24 shrink-0 pt-0.5">Certificate</span>
+                      <span className="text-foreground/80">{parsed.certificate}</span>
+                    </div>
+                  )}
+                  {parsed.warranty && (
+                    <div className="flex gap-3 text-sm">
+                      <span className="text-xs tracking-widest uppercase text-muted-foreground w-24 shrink-0 pt-0.5">Warranty</span>
+                      <span className="text-foreground/80">{parsed.warranty}</span>
+                    </div>
                   )}
                 </div>
               </div>
@@ -359,7 +420,7 @@ export default function ProductDetail() {
               </p>
             </div>
 
-            {/* Add to Quote */}
+            {/* ── Add to Quote ── */}
             <div className="border-t border-border pt-6 mt-auto">
               <div className="flex items-center gap-4 mb-5">
                 <p className="text-xs tracking-widest uppercase text-muted-foreground">Quantity</p>

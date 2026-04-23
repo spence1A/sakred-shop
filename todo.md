@@ -96,3 +96,10 @@
 - [x] Verify PDF quote download works (item name, SKU, qty, description)
 - [x] Build PDF quote download (server-side pdfkit, SAKRED header, client info, items table)
 - [x] Export full list of products missing images as CSV for user (52 products)
+
+## Phase 9 — Structured Descriptions & PDF Auth
+- [x] Rewrote description parser (no DB schema change needed — data already in description field)
+- [x] Update product detail page: short description bullets at top, Specifications section, Features & Care section, Quality & Assurance (certificate + warranty) section
+- [x] Make PDF download admin-only (require admin role JWT session)
+- [x] Verify SKU appears in PDF quote items table
+- [ ] Save checkpoint v9 and deliver

@@ -1,10 +1,24 @@
 import type { Express } from "express";
 import PDFDocument from "pdfkit";
 import { getQuoteRequestByUid, getQuoteItems } from "./db";
+import { sdk } from "./_core/sdk";
 
 export function registerPdfQuoteRoute(app: Express) {
   app.get("/api/quote/:uid/pdf", async (req, res) => {
     try {
+      // Require authenticated admin user
+      let user;
+      try {
+        user = await sdk.authenticateRequest(req);
+      } catch {
+        res.status(401).json({ error: "Authentication required" });
+        return;
+      }
+      if (user.role !== "admin") {
+        res.status(403).json({ error: "Admin access required" });
+        return;
+      }
+
       const { uid } = req.params;
       const quoteReq = await getQuoteRequestByUid(uid);
       if (!quoteReq) {
