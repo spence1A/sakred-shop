@@ -131,3 +131,11 @@
 - [x] Quote cart: rich "What to Expect" informational panel (lead time, manufacturing, customization, coordination)
 - [x] Vitest: 5 new admin status tests (auth guard, non-admin guard, valid transitions, invalid enum rejection, persistence check)
 - [x] Save checkpoint v12 and deliver
+
+## Phase 13 — Quote Deletion
+- [x] Add deleteQuote DB helper (delete quoteItems then quoteRequest by uid)
+- [x] Add quotes.adminDelete tRPC mutation (admin-only)
+- [x] Admin quote detail: delete button with confirmation dialog, redirects to /admin/quotes on success
+- [x] Admin quotes list: per-row delete button with confirmation dialog
+- [x] Vitest: tests for adminDelete (auth guard, non-admin guard, successful delete)
+- [x] Save checkpoint v13 and deliver

@@ -1,8 +1,21 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Link } from "wouter";
 import { useEffect } from "react";
+import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -24,7 +37,32 @@ function LoadingSpinner() {
 
 export default function AdminQuotes() {
   const { user, loading } = useAuth();
+  const utils = trpc.useUtils();
   const { data: quotes } = trpc.quotes.adminList.useQuery({ limit: 100 });
+
+  const deleteQuote = trpc.quotes.adminDelete.useMutation({
+    onMutate: async ({ uid }) => {
+      await utils.quotes.adminList.cancel();
+      const prev = utils.quotes.adminList.getData({ limit: 100 });
+      if (prev) {
+        utils.quotes.adminList.setData(
+          { limit: 100 },
+          prev.filter((q) => q.uid !== uid)
+        );
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.prev) {
+        utils.quotes.adminList.setData({ limit: 100 }, context.prev);
+      }
+      toast.error("Failed to delete quote");
+    },
+    onSuccess: () => {
+      toast.success("Quote deleted");
+      utils.quotes.adminList.invalidate();
+    },
+  });
 
   useEffect(() => {
     if (!loading && (!user || user.role !== "admin")) {
@@ -93,7 +131,7 @@ export default function AdminQuotes() {
                       <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium hidden md:table-cell">Email</th>
                       <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium">Status</th>
                       <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium hidden sm:table-cell">Date</th>
-                      <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium">Action</th>
+                      <th className="px-6 py-4 text-left text-xs tracking-widest uppercase text-muted-foreground font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -119,11 +157,46 @@ export default function AdminQuotes() {
                           </td>
                           <td className="px-6 py-4 text-sm text-muted-foreground hidden sm:table-cell">{date}</td>
                           <td className="px-6 py-4">
-                            <Link href={`/admin/quotes/${quote.uid}`}>
-                              <Button variant="outline" size="sm" className="text-xs tracking-widest uppercase">
-                                View
-                              </Button>
-                            </Link>
+                            <div className="flex items-center gap-2">
+                              <Link href={`/admin/quotes/${quote.uid}`}>
+                                <Button variant="outline" size="sm" className="text-xs tracking-widest uppercase">
+                                  View
+                                </Button>
+                              </Link>
+
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-red-500 hover:text-red-400 hover:bg-red-500/10 px-2"
+                                    disabled={deleteQuote.isPending}
+                                    title="Delete quote"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Delete this quote?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      This will permanently remove the quote from{" "}
+                                      <span className="font-semibold text-foreground">{quote.clientName}</span>{" "}
+                                      and all its line items. This action cannot be undone.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction
+                                      className="bg-red-600 hover:bg-red-700 text-white"
+                                      onClick={() => deleteQuote.mutate({ uid: quote.uid })}
+                                    >
+                                      Delete
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            </div>
                           </td>
                         </tr>
                       );

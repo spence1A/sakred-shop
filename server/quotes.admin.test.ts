@@ -120,3 +120,59 @@ describe("quotes.adminUpdateStatus", () => {
     expect(retrieved.status).toBe("accepted");
   });
 });
+
+describe("quotes.adminDelete", () => {
+  it("should reject unauthenticated callers", async () => {
+    const caller = appRouter.createCaller(createPublicContext());
+    try {
+      await caller.quotes.adminDelete({ uid: "anyuid" });
+      expect.fail("Should have thrown");
+    } catch (err: any) {
+      expect(err.message).toBeDefined();
+    }
+  });
+
+  it("should reject non-admin users", async () => {
+    const caller = appRouter.createCaller(createUserContext());
+    try {
+      await caller.quotes.adminDelete({ uid: "anyuid" });
+      expect.fail("Should have thrown");
+    } catch (err: any) {
+      expect(err.message).toBeDefined();
+    }
+  });
+
+  it("should delete a quote and its items", async () => {
+    // Submit a quote to get a real uid
+    const publicCaller = appRouter.createCaller(createPublicContext());
+    const submitted = await publicCaller.quotes.submit({
+      clientName: "Delete Test",
+      clientEmail: "delete@test.com",
+      items: [{ productId: 1, quantity: 2 }],
+    });
+
+    const adminCaller = appRouter.createCaller(createAdminContext());
+
+    // Delete it
+    const result = await adminCaller.quotes.adminDelete({ uid: submitted.uid });
+    expect(result.success).toBe(true);
+
+    // Verify it's gone
+    try {
+      await adminCaller.quotes.adminGetById({ uid: submitted.uid });
+      expect.fail("Should have thrown — quote should be deleted");
+    } catch (err: any) {
+      expect(err.message).toContain("not found");
+    }
+  });
+
+  it("should throw when deleting a non-existent quote", async () => {
+    const adminCaller = appRouter.createCaller(createAdminContext());
+    try {
+      await adminCaller.quotes.adminDelete({ uid: "doesnotexist" });
+      expect.fail("Should have thrown");
+    } catch (err: any) {
+      expect(err.message).toBeDefined();
+    }
+  });
+});

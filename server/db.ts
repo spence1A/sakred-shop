@@ -189,3 +189,20 @@ export async function updateQuoteStatus(
     .set({ status })
     .where(eq(quoteRequests.uid, uid));
 }
+
+export async function deleteQuote(uid: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  // Fetch the quote to get its numeric id
+  const rows = await db
+    .select({ id: quoteRequests.id })
+    .from(quoteRequests)
+    .where(eq(quoteRequests.uid, uid))
+    .limit(1);
+  if (rows.length === 0) throw new Error("Quote not found");
+  const quoteId = rows[0].id;
+  // Delete child items first (no FK cascade in this schema)
+  await db.delete(quoteItems).where(eq(quoteItems.quoteRequestId, quoteId));
+  // Delete the quote request itself
+  await db.delete(quoteRequests).where(eq(quoteRequests.id, quoteId));
+}

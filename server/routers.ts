@@ -16,6 +16,7 @@ import {
   getAllQuoteRequests,
   getProductById,
   updateQuoteStatus,
+  deleteQuote,
 } from "./db";
 import { notifyOwner } from "./_core/notification";
 
@@ -200,6 +201,14 @@ export const appRouter = router({
       .mutation(async ({ input, ctx }) => {
         if (ctx.user?.role !== "admin") throw new Error("Unauthorized");
         await updateQuoteStatus(input.uid, input.status);
+        return { success: true };
+      }),
+
+    adminDelete: protectedProcedure
+      .input(z.object({ uid: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        if (ctx.user?.role !== "admin") throw new Error("Unauthorized");
+        await deleteQuote(input.uid);
         return { success: true };
       }),
   }),

@@ -1,5 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { useLocation, Link } from "wouter";
+import { useLocation, Link, useLocation as useNav } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,7 +9,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ChevronLeft, Copy, ExternalLink, Download } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { ChevronLeft, Copy, ExternalLink, Download, Trash2 } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
@@ -50,7 +61,18 @@ export default function AdminQuoteDetail() {
   const uid = location.split("/admin/quotes/")[1] || location.split("/").pop() || "";
 
   const utils = trpc.useUtils();
+  const [, navigate] = useNav();
   const { data: quote } = trpc.quotes.adminGetById.useQuery({ uid });
+
+  const deleteQuote = trpc.quotes.adminDelete.useMutation({
+    onSuccess: () => {
+      toast.success("Quote deleted");
+      utils.quotes.adminList.invalidate();
+      navigate("/admin/quotes");
+    },
+    onError: () => toast.error("Failed to delete quote"),
+  });
+
   const updateStatus = trpc.quotes.adminUpdateStatus.useMutation({
     onMutate: async ({ status }) => {
       // Optimistic update
@@ -289,6 +311,39 @@ export default function AdminQuoteDetail() {
                 Download PDF
               </Button>
             </a>
+
+            {/* Delete */}
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="tracking-widest uppercase text-xs text-red-500 border-red-500/30 hover:bg-red-500/10 hover:text-red-400 ml-auto"
+                  disabled={deleteQuote.isPending}
+                >
+                  <Trash2 className="w-3 h-3 mr-2" />
+                  Delete Quote
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this quote?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently remove the quote request from{" "}
+                    <span className="font-semibold text-foreground">{quote.clientName}</span>{" "}
+                    and all its line items. This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                    onClick={() => deleteQuote.mutate({ uid: quote.uid })}
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </div>
