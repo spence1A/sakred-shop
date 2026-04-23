@@ -84,50 +84,10 @@ export default function QuoteSummary() {
 
       <div className="flex-1 container py-12">
         <div className="max-w-3xl mx-auto">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <div className="flex justify-center mb-5 text-accent/60">
-              <DiamondMark className="w-6 h-6" />
-            </div>
-            <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-3">Sakred</p>
-            <h1 className="text-3xl md:text-4xl font-bold mb-2">Quote Request</h1>
-            <p className="text-sm text-muted-foreground font-mono">#{quote.uid}</p>
-          </div>
-
-          {/* Client + Date */}
-          <div className="bg-card border border-border rounded-lg p-8 mb-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-              <div>
-                <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3">Client</p>
-                <p className="font-semibold text-lg">{quote.clientName}</p>
-                <p className="text-sm text-muted-foreground">{quote.clientEmail}</p>
-                {quote.clientPhone && (
-                  <p className="text-sm text-muted-foreground">{quote.clientPhone}</p>
-                )}
-              </div>
-              <div>
-                <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3">Submitted</p>
-                <p className="font-semibold">{createdDate}</p>
-                <p className="text-sm text-muted-foreground capitalize mt-1">
-                  Status:{" "}
-                  <span className={`font-medium ${
-                    quote.status === "pending" ? "text-amber-500" :
-                    quote.status === "quoted" ? "text-blue-500" :
-                    quote.status === "completed" ? "text-green-500" :
-                    "text-muted-foreground"
-                  }`}>
-                    {quote.status}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {quote.notes && (
-              <div className="border-t border-border mt-6 pt-6">
-                <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-2">Notes</p>
-                <p className="text-sm text-muted-foreground leading-relaxed">{quote.notes}</p>
-              </div>
-            )}
+          {/* Date header only */}
+          <div className="mb-8">
+            <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-2">Date Submitted</p>
+            <p className="text-2xl font-bold">{createdDate}</p>
           </div>
 
           {/* Items */}
@@ -144,9 +104,9 @@ export default function QuoteSummary() {
                 const snapshot = item.productSnapshot || {};
                 const images: string[] = snapshot.images || [];
                 return (
-                  <div key={idx} className="px-8 py-6 flex items-start gap-6">
-                    {/* Product image */}
-                    <div className="w-16 h-16 rounded-md border border-border overflow-hidden shrink-0 bg-background">
+                  <div key={idx} className="px-8 py-8 flex items-start gap-8">
+                    {/* Product image — larger for premium feel */}
+                    <div className="w-40 h-40 rounded-lg border border-border overflow-hidden shrink-0 bg-background">
                       {images[0] ? (
                         <img
                           src={images[0]}
@@ -155,28 +115,21 @@ export default function QuoteSummary() {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
-                          <DiamondMark className="w-5 h-5" />
+                          <DiamondMark className="w-8 h-8" />
                         </div>
                       )}
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-sm leading-snug mb-1">
+                    <div className="flex-1 min-w-0 py-2">
+                      <h3 className="font-semibold text-base leading-snug mb-2">
                         {snapshot.name || "Unknown Product"}
                       </h3>
-                      {snapshot.sku && (
-                        <p className="text-xs text-muted-foreground/60 tracking-wide">
-                          SKU: {snapshot.sku}
-                        </p>
-                      )}
-                      {snapshot.price && (
-                        <p className="text-xs text-accent mt-1">{snapshot.price}</p>
-                      )}
+                      <p className="text-xs text-muted-foreground tracking-widest uppercase">Pricing available upon request</p>
                     </div>
 
-                    <div className="text-right shrink-0">
-                      <p className="text-xs tracking-widest uppercase text-muted-foreground">Qty</p>
-                      <p className="text-lg font-bold">{item.quantity}</p>
+                    <div className="text-right shrink-0 py-2">
+                      <p className="text-xs tracking-widest uppercase text-muted-foreground mb-1">Qty</p>
+                      <p className="text-2xl font-bold">{item.quantity}</p>
                     </div>
                   </div>
                 );

@@ -111,10 +111,10 @@ export default function QuoteCart() {
               {items.map((item) => (
                 <div
                   key={item.productId}
-                  className="bg-card border border-border rounded-lg p-4 flex items-center gap-4"
+                  className="bg-card border border-border rounded-lg overflow-hidden flex gap-0"
                 >
-                  {/* Product image */}
-                  <div className="w-20 h-20 rounded-md overflow-hidden border border-border shrink-0 bg-muted/30">
+                  {/* Product image — large, premium */}
+                  <div className="w-36 h-36 sm:w-44 sm:h-44 shrink-0 bg-muted/30 overflow-hidden">
                     {item.productImage ? (
                       <img
                         src={item.productImage}
@@ -123,49 +123,51 @@ export default function QuoteCart() {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
-                        <DiamondMark className="w-6 h-6" />
+                        <DiamondMark className="w-8 h-8" />
                       </div>
                     )}
                   </div>
 
-                  {/* Product name */}
-                  <div className="flex-1 min-w-0">
-                    {item.productSlug ? (
-                      <Link href={`/product/${item.productSlug}`}>
-                        <span className="font-semibold text-sm leading-snug hover:text-accent transition-colors cursor-pointer line-clamp-2">
-                          {item.productName}
-                        </span>
-                      </Link>
-                    ) : (
-                      <h3 className="font-semibold text-sm leading-snug line-clamp-2">{item.productName}</h3>
-                    )}
-                    <p className="text-xs text-muted-foreground mt-1">Pricing upon quote</p>
-                  </div>
-
-                  <div className="flex items-center gap-3 shrink-0">
-                    {/* Quantity stepper */}
-                    <div className="flex items-center border border-border rounded-lg overflow-hidden">
-                      <button
-                        onClick={() => updateQuantity(item.productId, item.quantity - 1)}
-                        className="px-2.5 py-2 hover:bg-background transition-colors"
-                      >
-                        <Minus className="w-3 h-3" />
-                      </button>
-                      <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
-                      <button
-                        onClick={() => updateQuantity(item.productId, item.quantity + 1)}
-                        className="px-2.5 py-2 hover:bg-background transition-colors"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
+                  {/* Product info */}
+                  <div className="flex flex-1 items-start gap-4 p-5">
+                    <div className="flex-1 min-w-0">
+                      {item.productSlug ? (
+                        <Link href={`/product/${item.productSlug}`}>
+                          <span className="font-semibold text-base leading-snug hover:text-accent transition-colors cursor-pointer line-clamp-2">
+                            {item.productName}
+                          </span>
+                        </Link>
+                      ) : (
+                        <h3 className="font-semibold text-base leading-snug line-clamp-2">{item.productName}</h3>
+                      )}
+                      <p className="text-xs text-muted-foreground mt-2 tracking-widest uppercase">Pricing upon quote</p>
                     </div>
 
-                    <button
-                      onClick={() => removeItem(item.productId)}
-                      className="p-2 text-muted-foreground hover:text-destructive transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex flex-col items-end gap-3 shrink-0">
+                      {/* Quantity stepper */}
+                      <div className="flex items-center border border-border rounded-lg overflow-hidden">
+                        <button
+                          onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                          className="px-3 py-2 hover:bg-background transition-colors"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="w-10 text-center text-sm font-medium">{item.quantity}</span>
+                        <button
+                          onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                          className="px-3 py-2 hover:bg-background transition-colors"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      <button
+                        onClick={() => removeItem(item.productId)}
+                        className="p-2 text-muted-foreground hover:text-destructive transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}

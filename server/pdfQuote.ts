@@ -1,7 +1,29 @@
 import type { Express } from "express";
 import PDFDocument from "pdfkit";
+import https from "https";
+import http from "http";
 import { getQuoteRequestByUid, getQuoteItems } from "./db";
 import { sdk } from "./_core/sdk";
+
+/** Fetch an image URL and return a Buffer, or null on failure */
+function fetchImageBuffer(url: string): Promise<Buffer | null> {
+  return new Promise((resolve) => {
+    try {
+      const client = url.startsWith("https") ? https : http;
+      const req = client.get(url, { timeout: 8000 }, (res) => {
+        if (res.statusCode !== 200) { resolve(null); return; }
+        const chunks: Buffer[] = [];
+        res.on("data", (chunk: Buffer) => chunks.push(chunk));
+        res.on("end", () => resolve(Buffer.concat(chunks)));
+        res.on("error", () => resolve(null));
+      });
+      req.on("error", () => resolve(null));
+      req.on("timeout", () => { req.destroy(); resolve(null); });
+    } catch {
+      resolve(null);
+    }
+  });
+}
 
 export function registerPdfQuoteRoute(app: Express) {
   app.get("/api/quote/:uid/pdf", async (req, res) => {
@@ -32,245 +54,164 @@ export function registerPdfQuoteRoute(app: Express) {
         productSnapshot: item.productSnapshot ? JSON.parse(item.productSnapshot) : {},
       }));
 
-      const doc = new PDFDocument({ margin: 60, size: "A4" });
+      const doc = new PDFDocument({ margin: 56, size: "A4" });
 
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader(
         "Content-Disposition",
-        `attachment; filename="sakred-quote-${uid}.pdf"`
+        `attachment; filename="quote-${uid}.pdf"`
       );
       doc.pipe(res);
 
-      // ── Header ──────────────────────────────────────────────────────────
-      doc
-        .font("Helvetica-Bold")
-        .fontSize(22)
-        .text("SAKRED", { align: "center" });
+      const PAGE_W = 595.28;
+      const MARGIN = 56;
+      const CONTENT_W = PAGE_W - MARGIN * 2;
 
-      doc
-        .font("Helvetica")
-        .fontSize(9)
-        .fillColor("#888888")
-        .text("LUXURY FURNITURE SOURCING", { align: "center", characterSpacing: 2 });
-
-      doc.moveDown(0.5);
-      doc
-        .moveTo(60, doc.y)
-        .lineTo(535, doc.y)
-        .strokeColor("#cccccc")
-        .lineWidth(0.5)
-        .stroke();
-      doc.moveDown(1);
-
-      // ── Quote title ──────────────────────────────────────────────────────
-      doc
-        .font("Helvetica-Bold")
-        .fontSize(16)
-        .fillColor("#1a1a1a")
-        .text("Quote Request", { align: "left" });
-
-      doc
-        .font("Helvetica")
-        .fontSize(9)
-        .fillColor("#888888")
-        .text(`Reference: #${quoteReq.uid}`, { characterSpacing: 1 });
-
-      doc.moveDown(1.2);
-
-      // ── Client + Date info ───────────────────────────────────────────────
+      // ── Date header ──────────────────────────────────────────────────────
       const createdDate = new Date(quoteReq.createdAt).toLocaleDateString("en-US", {
         year: "numeric",
         month: "long",
         day: "numeric",
       });
 
-      const leftX = 60;
-      const rightX = 300;
-      const infoY = doc.y;
-
-      // Left column
-      doc
-        .font("Helvetica-Bold")
-        .fontSize(8)
-        .fillColor("#888888")
-        .text("CLIENT", leftX, infoY, { characterSpacing: 1.5 });
-      doc
-        .font("Helvetica-Bold")
-        .fontSize(11)
-        .fillColor("#1a1a1a")
-        .text(quoteReq.clientName, leftX, doc.y + 2);
       doc
         .font("Helvetica")
         .fontSize(9)
-        .fillColor("#555555")
-        .text(quoteReq.clientEmail);
-      if (quoteReq.clientPhone) {
-        doc.text(quoteReq.clientPhone);
-      }
+        .fillColor("#999999")
+        .text("DATE SUBMITTED", MARGIN, MARGIN, { characterSpacing: 1.5 });
 
-      // Right column
-      doc
-        .font("Helvetica-Bold")
-        .fontSize(8)
-        .fillColor("#888888")
-        .text("DATE SUBMITTED", rightX, infoY, { characterSpacing: 1.5 });
-      doc
-        .font("Helvetica")
-        .fontSize(11)
-        .fillColor("#1a1a1a")
-        .text(createdDate, rightX, infoY + 14);
-
-      const statusLabel =
-        quoteReq.status === "pending"
-          ? "Pending Review"
-          : quoteReq.status === "quoted"
-          ? "Quoted"
-          : quoteReq.status === "completed"
-          ? "Completed"
-          : quoteReq.status;
-
-      doc
-        .font("Helvetica")
-        .fontSize(9)
-        .fillColor("#888888")
-        .text(`Status: ${statusLabel}`, rightX);
-
-      if (quoteReq.notes) {
-        doc.moveDown(1.5);
-        doc
-          .font("Helvetica-Bold")
-          .fontSize(8)
-          .fillColor("#888888")
-          .text("NOTES", leftX, doc.y, { characterSpacing: 1.5 });
-        doc
-          .font("Helvetica")
-          .fontSize(9)
-          .fillColor("#555555")
-          .text(quoteReq.notes, leftX, doc.y + 4, { width: 475 });
-      }
-
-      doc.moveDown(1.5);
-      doc
-        .moveTo(60, doc.y)
-        .lineTo(535, doc.y)
-        .strokeColor("#cccccc")
-        .lineWidth(0.5)
-        .stroke();
-      doc.moveDown(1);
-
-      // ── Items table ──────────────────────────────────────────────────────
       doc
         .font("Helvetica-Bold")
         .fontSize(13)
         .fillColor("#1a1a1a")
-        .text("Requested Items");
-      doc.moveDown(0.8);
+        .text(createdDate, MARGIN, doc.y + 3);
 
-      // Table header
-      const colProduct = 60;
-      const colSku = 280;
-      const colQty = 430;
-      const colPrice = 480;
-
+      doc.moveDown(1.2);
       doc
-        .font("Helvetica-Bold")
-        .fontSize(8)
-        .fillColor("#888888");
-      doc.text("PRODUCT", colProduct, doc.y, { characterSpacing: 1 });
-      doc.text("SKU", colSku, doc.y - doc.currentLineHeight(), { characterSpacing: 1 });
-      doc.text("QTY", colQty, doc.y - doc.currentLineHeight(), { characterSpacing: 1 });
-      doc.text("PRICE", colPrice, doc.y - doc.currentLineHeight(), { characterSpacing: 1 });
-
-      doc.moveDown(0.4);
-      doc
-        .moveTo(60, doc.y)
-        .lineTo(535, doc.y)
-        .strokeColor("#cccccc")
+        .moveTo(MARGIN, doc.y)
+        .lineTo(PAGE_W - MARGIN, doc.y)
+        .strokeColor("#dddddd")
         .lineWidth(0.5)
         .stroke();
-      doc.moveDown(0.6);
+      doc.moveDown(1);
 
-      // Table rows
+      // ── Items ────────────────────────────────────────────────────────────
+      const IMG_SIZE = 90;
+      const TEXT_X = MARGIN + IMG_SIZE + 16;
+      const TEXT_W = CONTENT_W - IMG_SIZE - 16;
+
       for (const item of itemsWithSnapshots) {
         const snap = item.productSnapshot;
-        const rowY = doc.y;
+        const images: string[] = snap.images || [];
+        const imageUrl = images[0] || null;
 
-        // Product name (may wrap)
+        // Guard: ensure we have room for at least the image height
+        if (doc.y > 700) {
+          doc.addPage();
+          doc.moveDown(0.5);
+        }
+
+        const rowStartY = doc.y;
+
+        // ── Product image (left) ──────────────────────────────────────────
+        if (imageUrl) {
+          const imgBuf = await fetchImageBuffer(imageUrl);
+          if (imgBuf) {
+            try {
+              doc.image(imgBuf, MARGIN, rowStartY, {
+                width: IMG_SIZE,
+                height: IMG_SIZE,
+                cover: [IMG_SIZE, IMG_SIZE],
+              });
+            } catch {
+              // Image decode failed — draw placeholder box
+              doc
+                .rect(MARGIN, rowStartY, IMG_SIZE, IMG_SIZE)
+                .fillColor("#f0f0f0")
+                .fill();
+            }
+          } else {
+            doc
+              .rect(MARGIN, rowStartY, IMG_SIZE, IMG_SIZE)
+              .fillColor("#f0f0f0")
+              .fill();
+          }
+        } else {
+          doc
+            .rect(MARGIN, rowStartY, IMG_SIZE, IMG_SIZE)
+            .fillColor("#f0f0f0")
+            .fill();
+        }
+
+        // ── Text block (right of image) ───────────────────────────────────
+        let textY = rowStartY;
+
+        // Product name
         doc
           .font("Helvetica-Bold")
-          .fontSize(10)
+          .fontSize(11)
           .fillColor("#1a1a1a")
-          .text(snap.name || "Unknown Product", colProduct, rowY, { width: 210 });
+          .text(snap.name || "Unknown Product", TEXT_X, textY, { width: TEXT_W - 60 });
 
-        const nameHeight = doc.y - rowY;
+        textY = doc.y + 4;
 
         // SKU
+        if (snap.sku) {
+          doc
+            .font("Helvetica")
+            .fontSize(8)
+            .fillColor("#999999")
+            .text(`SKU: ${snap.sku}`, TEXT_X, textY, { characterSpacing: 0.5 });
+          textY = doc.y + 6;
+        }
+
+        // Special requests (per-item notes from snapshot)
+        if (snap.notes) {
+          doc
+            .font("Helvetica")
+            .fontSize(8)
+            .fillColor("#555555")
+            .text(`Special request: ${snap.notes}`, TEXT_X, textY, { width: TEXT_W - 60 });
+          textY = doc.y + 4;
+        }
+
+        // Quantity — right-aligned in the text column
+        const qtyX = PAGE_W - MARGIN - 50;
         doc
           .font("Helvetica")
-          .fontSize(9)
-          .fillColor("#888888")
-          .text(snap.sku || "—", colSku, rowY + 1, { width: 140 });
-
-        // Qty
+          .fontSize(8)
+          .fillColor("#999999")
+          .text("QTY", qtyX, rowStartY, { width: 50, align: "right", characterSpacing: 1 });
         doc
           .font("Helvetica-Bold")
-          .fontSize(10)
+          .fontSize(16)
           .fillColor("#1a1a1a")
-          .text(String(item.quantity), colQty, rowY + 1, { width: 40, align: "center" });
+          .text(String(item.quantity), qtyX, rowStartY + 14, { width: 50, align: "right" });
 
-        // Price
+        // Advance past the taller of image or text block
+        const rowEndY = Math.max(rowStartY + IMG_SIZE, doc.y);
+        doc.y = rowEndY + 12;
+
+        // Divider
         doc
-          .font("Helvetica")
-          .fontSize(9)
-          .fillColor("#888888")
-          .text(snap.price || "On request", colPrice, rowY + 1, { width: 60 });
-
-        // Move past the tallest cell
-        doc.y = rowY + Math.max(nameHeight, 18);
-
-        doc
-          .moveTo(60, doc.y + 4)
-          .lineTo(535, doc.y + 4)
+          .moveTo(MARGIN, doc.y)
+          .lineTo(PAGE_W - MARGIN, doc.y)
           .strokeColor("#eeeeee")
           .lineWidth(0.5)
           .stroke();
         doc.moveDown(0.8);
-
-        // Page break guard
-        if (doc.y > 720) {
-          doc.addPage();
-        }
       }
 
-      // ── Totals ───────────────────────────────────────────────────────────
-      doc.moveDown(0.5);
+      // ── Summary line ─────────────────────────────────────────────────────
       const totalUnits = itemsWithSnapshots.reduce((s, i) => s + i.quantity, 0);
-      doc
-        .font("Helvetica")
-        .fontSize(9)
-        .fillColor("#888888")
-        .text(
-          `${itemsWithSnapshots.length} product type${itemsWithSnapshots.length !== 1 ? "s" : ""} · ${totalUnits} total unit${totalUnits !== 1 ? "s" : ""}`,
-          { align: "right" }
-        );
-
-      // ── Footer ───────────────────────────────────────────────────────────
-      doc.moveDown(2);
-      doc
-        .moveTo(60, doc.y)
-        .lineTo(535, doc.y)
-        .strokeColor("#cccccc")
-        .lineWidth(0.5)
-        .stroke();
-      doc.moveDown(0.8);
-
+      doc.moveDown(0.5);
       doc
         .font("Helvetica")
         .fontSize(8)
         .fillColor("#aaaaaa")
         .text(
-          "All pricing, availability, lead times, and shipping costs will be provided following quote submission. Final pricing may vary based on quantity and destination.",
-          { align: "center", width: 475 }
+          `${itemsWithSnapshots.length} product type${itemsWithSnapshots.length !== 1 ? "s" : ""} · ${totalUnits} total unit${totalUnits !== 1 ? "s" : ""}`,
+          { align: "right" }
         );
 
       doc.end();

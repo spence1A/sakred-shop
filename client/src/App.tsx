@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, Redirect } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -21,6 +21,7 @@ function Router() {
       <Route path={"/product/:slug"} component={ProductDetail} />
       <Route path={"/quote-cart"} component={QuoteCart} />
       <Route path={"/quote/:uid"} component={QuoteSummary} />
+      <Route path={"/admin"}><Redirect to="/admin/quotes" /></Route>
       <Route path={"/admin/quotes"} component={AdminQuotes} />
       <Route path={"/admin/quotes/:uid"} component={AdminQuoteDetail} />
       <Route path={"/404"} component={NotFound} />
