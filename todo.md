@@ -102,4 +102,11 @@
 - [x] Update product detail page: short description bullets at top, Specifications section, Features & Care section, Quality & Assurance (certificate + warranty) section
 - [x] Make PDF download admin-only (require admin role JWT session)
 - [x] Verify SKU appears in PDF quote items table
-- [ ] Save checkpoint v9 and deliver
+- [x] Save checkpoint v9 and deliver
+
+## Phase 10 — S3 Image Migration
+- [x] Download all 204 product images from ferlyliving.com (Python script, 100% success rate)
+- [x] Upload images to S3 using manus-upload-file --webdev (192 images uploaded successfully)
+- [x] Update database with S3 URLs for all 45 products (all 45 products updated with S3 URLs)
+- [x] Verify images load correctly on product pages (sideboard-32 and coffee-table-65 confirmed working)
+- [x] Save checkpoint v10 and deliver

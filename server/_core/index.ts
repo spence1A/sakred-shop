@@ -6,6 +6,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { registerPdfQuoteRoute } from "../pdfQuote";
+import imageProxyRouter from "../imageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
@@ -39,6 +40,8 @@ async function startServer() {
   registerStorageProxy(app);
   // PDF quote download
   registerPdfQuoteRoute(app);
+  // Image proxy for ferlyliving.com hotlink bypass
+  app.use("/api", imageProxyRouter);
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
   // tRPC API

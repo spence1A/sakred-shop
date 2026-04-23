@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { useSearch, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { proxyImageUrl } from "@/lib/imageProxy";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SlidersHorizontal, X, Search } from "lucide-react";

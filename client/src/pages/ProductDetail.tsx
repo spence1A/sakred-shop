@@ -1,5 +1,6 @@
 import { useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { proxyImageUrl } from "@/lib/imageProxy";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ChevronLeft, Plus, Minus, ShoppingCart, Check, Info } from "lucide-react";
