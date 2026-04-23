@@ -139,3 +139,8 @@
 - [x] Admin quotes list: per-row delete button with confirmation dialog
 - [x] Vitest: tests for adminDelete (auth guard, non-admin guard, successful delete)
 - [x] Save checkpoint v13 and deliver
+
+## Phase 14 — Admin Login Gate
+- [x] /admin shows a branded login screen when unauthenticated (instead of redirecting to homepage)
+- [x] Login screen shows after auth check completes (no flash/redirect)
+- [x] Save checkpoint v14 and deliver

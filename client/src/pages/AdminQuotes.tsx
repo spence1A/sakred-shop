@@ -13,11 +13,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Link } from "wouter";
-import { useEffect } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AdminLoginGate from "@/components/AdminLoginGate";
 
 function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -35,8 +35,7 @@ function LoadingSpinner() {
   );
 }
 
-export default function AdminQuotes() {
-  const { user, loading } = useAuth();
+function AdminQuotesInner() {
   const utils = trpc.useUtils();
   const { data: quotes } = trpc.quotes.adminList.useQuery({ limit: 100 });
 
@@ -63,29 +62,6 @@ export default function AdminQuotes() {
       utils.quotes.adminList.invalidate();
     },
   });
-
-  useEffect(() => {
-    if (!loading && (!user || user.role !== "admin")) {
-      window.location.href = "/";
-    }
-  }, [user, loading]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center space-y-4">
-            <LoadingSpinner />
-            <p className="text-xs tracking-widest uppercase text-muted-foreground">Loading</p>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!user || user.role !== "admin") return null;
 
   const statusColor = (status: string) => {
     switch (status) {
@@ -211,5 +187,13 @@ export default function AdminQuotes() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function AdminQuotes() {
+  return (
+    <AdminLoginGate>
+      <AdminQuotesInner />
+    </AdminLoginGate>
   );
 }

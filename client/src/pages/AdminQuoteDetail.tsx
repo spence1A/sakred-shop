@@ -1,5 +1,5 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation, Link, useLocation as useNav } from "wouter";
+import AdminLoginGate from "@/components/AdminLoginGate";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,8 +55,7 @@ function statusColor(status: string) {
   return STATUS_OPTIONS.find(s => s.value === status)?.color ?? "text-muted-foreground bg-muted";
 }
 
-export default function AdminQuoteDetail() {
-  const { user, loading } = useAuth();
+function AdminQuoteDetailInner() {
   const [location] = useLocation();
   const uid = location.split("/admin/quotes/")[1] || location.split("/").pop() || "";
 
@@ -95,29 +94,6 @@ export default function AdminQuoteDetail() {
       utils.quotes.adminList.invalidate();
     },
   });
-
-  useEffect(() => {
-    if (!loading && (!user || user.role !== "admin")) {
-      window.location.href = "/";
-    }
-  }, [user, loading]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center space-y-4">
-            <LoadingSpinner />
-            <p className="text-xs tracking-widest uppercase text-muted-foreground">Loading</p>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!user || user.role !== "admin") return null;
 
   if (!quote) {
     return (
@@ -350,5 +326,13 @@ export default function AdminQuoteDetail() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function AdminQuoteDetail() {
+  return (
+    <AdminLoginGate>
+      <AdminQuoteDetailInner />
+    </AdminLoginGate>
   );
 }
