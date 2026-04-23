@@ -177,3 +177,15 @@ export async function getProductById(id: number) {
   const result = await db.select().from(products).where(eq(products.id, id)).limit(1);
   return result[0];
 }
+
+export async function updateQuoteStatus(
+  uid: string,
+  status: "pending" | "quoted" | "accepted" | "declined"
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db
+    .update(quoteRequests)
+    .set({ status })
+    .where(eq(quoteRequests.uid, uid));
+}

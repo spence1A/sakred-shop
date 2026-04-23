@@ -117,3 +117,17 @@
 - [x] Enlarge product images in quote cart for premium feel
 - [x] Enlarge product images in quote summary for premium feel
 - [x] Redesign quote PDF: show only date submitted, SKU, product name, quantity, special requests, product image (no Sakred branding, no client name, no price)
+
+## Phase 12 — Quote Status Workflow, Image Lightbox & Cart Info Panel
+- [x] Update quoteRequests status enum: pending | quoted | accepted | declined (was completed/cancelled)
+- [x] Run DB migration to apply new enum values
+- [x] Add updateQuoteStatus helper to server/db.ts
+- [x] Add quotes.adminUpdateStatus tRPC mutation (admin-only, optimistic update)
+- [x] Admin quote detail: replace static status badge with interactive Select dropdown
+- [x] Admin quotes list: update status color mapping to accepted/declined
+- [x] Product detail: add full-screen image lightbox (click main image to open)
+- [x] Lightbox: left/right arrow navigation, keyboard (←/→/Esc), image counter, thumbnail strip, close on backdrop click
+- [x] Product detail: subtle expand icon hint on hover over main image
+- [x] Quote cart: rich "What to Expect" informational panel (lead time, manufacturing, customization, coordination)
+- [x] Vitest: 5 new admin status tests (auth guard, non-admin guard, valid transitions, invalid enum rejection, persistence check)
+- [x] Save checkpoint v12 and deliver

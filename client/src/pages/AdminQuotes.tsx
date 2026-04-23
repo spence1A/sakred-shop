@@ -51,10 +51,10 @@ export default function AdminQuotes() {
 
   const statusColor = (status: string) => {
     switch (status) {
-      case "pending": return "text-amber-500 bg-amber-500/10";
-      case "quoted": return "text-blue-500 bg-blue-500/10";
-      case "completed": return "text-green-500 bg-green-500/10";
-      case "cancelled": return "text-red-500 bg-red-500/10";
+      case "pending":  return "text-amber-500 bg-amber-500/10";
+      case "quoted":   return "text-blue-500 bg-blue-500/10";
+      case "accepted": return "text-green-500 bg-green-500/10";
+      case "declined": return "text-red-500 bg-red-500/10";
       default: return "text-muted-foreground bg-muted";
     }
   };

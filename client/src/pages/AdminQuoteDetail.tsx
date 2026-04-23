@@ -2,6 +2,13 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ChevronLeft, Copy, ExternalLink, Download } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -24,12 +31,48 @@ function LoadingSpinner() {
   );
 }
 
+const STATUS_OPTIONS = [
+  { value: "pending",  label: "Pending",  color: "text-amber-500 bg-amber-500/10" },
+  { value: "quoted",   label: "Quoted",   color: "text-blue-500 bg-blue-500/10" },
+  { value: "accepted", label: "Accepted", color: "text-green-500 bg-green-500/10" },
+  { value: "declined", label: "Declined", color: "text-red-500 bg-red-500/10" },
+] as const;
+
+type QuoteStatus = typeof STATUS_OPTIONS[number]["value"];
+
+function statusColor(status: string) {
+  return STATUS_OPTIONS.find(s => s.value === status)?.color ?? "text-muted-foreground bg-muted";
+}
+
 export default function AdminQuoteDetail() {
   const { user, loading } = useAuth();
   const [location] = useLocation();
   const uid = location.split("/admin/quotes/")[1] || location.split("/").pop() || "";
 
+  const utils = trpc.useUtils();
   const { data: quote } = trpc.quotes.adminGetById.useQuery({ uid });
+  const updateStatus = trpc.quotes.adminUpdateStatus.useMutation({
+    onMutate: async ({ status }) => {
+      // Optimistic update
+      await utils.quotes.adminGetById.cancel({ uid });
+      const prev = utils.quotes.adminGetById.getData({ uid });
+      if (prev) {
+        utils.quotes.adminGetById.setData({ uid }, { ...prev, status });
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.prev) {
+        utils.quotes.adminGetById.setData({ uid }, context.prev);
+      }
+      toast.error("Failed to update status");
+    },
+    onSuccess: (_data, { status }) => {
+      const label = STATUS_OPTIONS.find(s => s.value === status)?.label ?? status;
+      toast.success(`Status updated to ${label}`);
+      utils.quotes.adminList.invalidate();
+    },
+  });
 
   useEffect(() => {
     if (!loading && (!user || user.role !== "admin")) {
@@ -80,16 +123,6 @@ export default function AdminQuoteDetail() {
 
   const totalItems = quote.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
-  const statusColor = (status: string) => {
-    switch (status) {
-      case "pending": return "text-amber-500 bg-amber-500/10";
-      case "quoted": return "text-blue-500 bg-blue-500/10";
-      case "completed": return "text-green-500 bg-green-500/10";
-      case "cancelled": return "text-red-500 bg-red-500/10";
-      default: return "text-muted-foreground bg-muted";
-    }
-  };
-
   const copyLink = () => {
     const url = `${window.location.origin}/quote/${quote.uid}`;
     navigator.clipboard.writeText(url);
@@ -108,14 +141,36 @@ export default function AdminQuoteDetail() {
               All Quotes
             </span>
           </Link>
-          <div className="flex items-center justify-between">
+          <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-2">Admin · Quote Detail</p>
               <h1 className="text-3xl md:text-4xl font-bold">{quote.clientName}</h1>
             </div>
-            <span className={`px-4 py-2 rounded-full text-xs font-medium capitalize ${statusColor(quote.status)}`}>
-              {quote.status}
-            </span>
+
+            {/* Status selector */}
+            <div className="flex flex-col items-end gap-2 shrink-0">
+              <p className="text-xs tracking-widest uppercase text-muted-foreground">Status</p>
+              <Select
+                value={quote.status}
+                onValueChange={(val) =>
+                  updateStatus.mutate({ uid: quote.uid, status: val as QuoteStatus })
+                }
+                disabled={updateStatus.isPending}
+              >
+                <SelectTrigger
+                  className={`w-36 text-xs font-medium capitalize border-0 rounded-full px-4 py-1.5 h-auto ${statusColor(quote.status)}`}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {STATUS_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      <span className={`font-medium ${opt.color.split(" ")[0]}`}>{opt.label}</span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
       </div>

@@ -15,6 +15,7 @@ import {
   createQuoteItem,
   getAllQuoteRequests,
   getProductById,
+  updateQuoteStatus,
 } from "./db";
 import { notifyOwner } from "./_core/notification";
 
@@ -187,6 +188,19 @@ export const appRouter = router({
           ...quoteReq,
           items: itemsWithProducts,
         };
+      }),
+
+    adminUpdateStatus: protectedProcedure
+      .input(
+        z.object({
+          uid: z.string(),
+          status: z.enum(["pending", "quoted", "accepted", "declined"]),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        if (ctx.user?.role !== "admin") throw new Error("Unauthorized");
+        await updateQuoteStatus(input.uid, input.status);
+        return { success: true };
       }),
   }),
 });

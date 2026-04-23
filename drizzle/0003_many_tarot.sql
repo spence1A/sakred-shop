@@ -1,0 +1,1 @@
+ALTER TABLE `quoteRequests` MODIFY COLUMN `status` enum('pending','quoted','accepted','declined') NOT NULL DEFAULT 'pending';

@@ -1,9 +1,8 @@
 import { useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { proxyImageUrl } from "@/lib/imageProxy";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { ChevronLeft, Plus, Minus, ShoppingCart, Check, Info } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { ChevronLeft, ChevronRight, Plus, Minus, ShoppingCart, Check, Info, X, Maximize2 } from "lucide-react";
 import { useQuoteCart } from "@/hooks/useQuoteCart";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
@@ -49,31 +48,14 @@ function decodeEntities(str: string): string {
 }
 
 interface ParsedDescription {
-  /** Lines before the Size section — product highlights / short description */
   shortLines: string[];
-  /** The full size/dimensions block (everything from Size: through dimension lines) */
   sizeBlock: string;
-  /** Feature lines (UV-protection, all-weather, etc.) */
   features: string[];
-  /** Certificate value e.g. "SGS & CE" */
   certificate: string;
-  /** Warranty value */
   warranty: string;
-  /** Any remaining lines that don't fit the above */
   otherLines: string[];
 }
 
-/**
- * Parses a Ferly Living product description into structured sections.
- *
- * Ferly descriptions follow a consistent pattern:
- *   [optional short description lines]
- *   Size: / Size：
- *   [dimension lines]
- *   [feature line — comma-separated attributes]
- *   Certificate: ...
- *   Warranty: ...
- */
 function parseProductDescription(raw: string): ParsedDescription {
   const result: ParsedDescription = {
     shortLines: [],
@@ -88,7 +70,6 @@ function parseProductDescription(raw: string): ParsedDescription {
 
   const decoded = decodeEntities(raw);
 
-  // Split into lines, normalise
   const lines = decoded
     .split(/\r?\n/)
     .map(l => l.trim())
@@ -98,47 +79,36 @@ function parseProductDescription(raw: string): ParsedDescription {
   const sizeLines: string[] = [];
 
   for (const line of lines) {
-    const lower = line.toLowerCase();
-
-    // Certificate line
     if (/^certificate\s*:/i.test(line)) {
       result.certificate = line.replace(/^certificate\s*:\s*/i, "").trim();
       inSizeBlock = false;
       continue;
     }
 
-    // Warranty line
     if (/^warranty\s*:/i.test(line)) {
       result.warranty = line.replace(/^warranty\s*:\s*/i, "").trim();
       inSizeBlock = false;
       continue;
     }
 
-    // Size header — starts the size block
     if (/^size[：:]/i.test(line) || /^sofa[：:]/i.test(line)) {
       inSizeBlock = true;
-      // Keep the label if it has content after the colon
       const afterColon = line.replace(/^(size|sofa)[：:]\s*/i, "").trim();
       if (afterColon) sizeLines.push(afterColon);
       continue;
     }
 
     if (inSizeBlock) {
-      // Dimension lines: contain numbers + units or measurement keywords
       const isDimLine = /\d/.test(line) && /[WwHhDdLl"'×xX\/\-\.]|cm|mm|inch|diam|weight|lbs|kg/i.test(line);
-      // Feature line: comma-separated attributes (UV-protection, all-weather, etc.)
       const isFeatureLine = (line.match(/,/g) || []).length >= 2 && !/\d{2,}/.test(line);
-      // End of size block: a plain text sentence without numbers
       const isNarrativeLine = !isDimLine && !isFeatureLine && line.length > 20 && /[a-z]{4,}/i.test(line);
 
       if (isDimLine) {
         sizeLines.push(line);
       } else if (isFeatureLine) {
-        // Feature line signals end of size block
         inSizeBlock = false;
         result.features.push(...line.split(",").map(f => f.trim()).filter(f => f.length > 0));
       } else if (isNarrativeLine) {
-        // Narrative line — end size block, treat as other
         inSizeBlock = false;
         result.otherLines.push(line);
       } else {
@@ -147,14 +117,12 @@ function parseProductDescription(raw: string): ParsedDescription {
       continue;
     }
 
-    // Feature line outside size block (comma-separated, no numbers)
     const isFeatureLine = (line.match(/,/g) || []).length >= 2 && !/\d{2,}/.test(line);
     if (isFeatureLine) {
       result.features.push(...line.split(",").map(f => f.trim()).filter(f => f.length > 0));
       continue;
     }
 
-    // Anything before the size block is the short description
     if (sizeLines.length === 0 && result.sizeBlock === "") {
       result.shortLines.push(line);
     } else {
@@ -166,14 +134,125 @@ function parseProductDescription(raw: string): ParsedDescription {
   return result;
 }
 
+// ─── Lightbox ────────────────────────────────────────────────────────────────
+
+interface LightboxProps {
+  images: string[];
+  initialIndex: number;
+  onClose: () => void;
+}
+
+function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
+  const [current, setCurrent] = useState(initialIndex);
+
+  const prev = useCallback(() => setCurrent(i => (i - 1 + images.length) % images.length), [images.length]);
+  const next = useCallback(() => setCurrent(i => (i + 1) % images.length), [images.length]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") next();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onClose, prev, next]);
+
+  // Lock body scroll while open
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
+      onClick={onClose}
+    >
+      {/* Close button */}
+      <button
+        className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+        onClick={onClose}
+        aria-label="Close lightbox"
+      >
+        <X className="w-5 h-5" />
+      </button>
+
+      {/* Counter */}
+      {images.length > 1 && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 text-xs text-white/60 tracking-widest uppercase">
+          {current + 1} / {images.length}
+        </div>
+      )}
+
+      {/* Prev arrow */}
+      {images.length > 1 && (
+        <button
+          className="absolute left-4 z-10 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+          onClick={(e) => { e.stopPropagation(); prev(); }}
+          aria-label="Previous image"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+      )}
+
+      {/* Main image */}
+      <div
+        className="max-w-[90vw] max-h-[90vh] flex items-center justify-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <img
+          src={images[current]}
+          alt=""
+          className="max-w-full max-h-[90vh] object-contain rounded-sm shadow-2xl"
+          draggable={false}
+        />
+      </div>
+
+      {/* Next arrow */}
+      {images.length > 1 && (
+        <button
+          className="absolute right-4 z-10 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+          onClick={(e) => { e.stopPropagation(); next(); }}
+          aria-label="Next image"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
+      )}
+
+      {/* Thumbnail strip */}
+      {images.length > 1 && (
+        <div
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 max-w-[80vw] overflow-x-auto px-2 py-1"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {images.map((img, idx) => (
+            <button
+              key={idx}
+              onClick={() => setCurrent(idx)}
+              className={`w-12 h-12 shrink-0 rounded overflow-hidden border-2 transition-all ${
+                idx === current ? "border-white" : "border-white/20 hover:border-white/50"
+              }`}
+            >
+              <img src={img} alt="" className="w-full h-full object-cover" draggable={false} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Main component ───────────────────────────────────────────────────────────
+
 export default function ProductDetail() {
   const [location] = useLocation();
-  // Only extract slug when we're actually on a product page to avoid spurious queries during route transitions
   const slug = location.includes("/product/") ? location.split("/product/")[1] : "";
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [added, setAdded] = useState(false);
   const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const { data: product, isLoading } = trpc.products.getBySlug.useQuery(
     { slug },
@@ -217,7 +296,6 @@ export default function ProductDetail() {
   const rawImages: string[] = product?.images || [];
   const images = rawImages.filter((_, idx) => !failedImages.has(idx));
   const parsed = parseProductDescription(product.description || "");
-  // Use dedicated shortDesc field if available, otherwise fall back to parsed shortLines
   const shortDescLines: string[] = product.shortDesc
     ? product.shortDesc.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0 && !/^contact us$/i.test(l))
     : parsed.shortLines;
@@ -239,6 +317,15 @@ export default function ProductDetail() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
 
+      {/* Lightbox overlay */}
+      {lightboxOpen && images.length > 0 && (
+        <Lightbox
+          images={images}
+          initialIndex={selectedImageIndex}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
+
       <div className="flex-1 container py-10">
         {/* Breadcrumb */}
         <Link href="/catalog">
@@ -251,23 +338,33 @@ export default function ProductDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
           {/* ── Images ── */}
           <div>
-            <div className="bg-card rounded-lg border border-border overflow-hidden mb-4 aspect-square">
+            {/* Main image — clickable to open lightbox */}
+            <div
+              className="relative bg-card rounded-lg border border-border overflow-hidden mb-4 aspect-square group cursor-zoom-in"
+              onClick={() => images[selectedImageIndex] && setLightboxOpen(true)}
+            >
               {images[selectedImageIndex] ? (
-                <img
-                  src={images[selectedImageIndex]}
-                  alt={product.name}
-                  className="w-full h-full object-cover"
-                  onLoad={(e) => {
-                    const img = e.target as HTMLImageElement;
-                    if (img.naturalWidth === 0) {
+                <>
+                  <img
+                    src={images[selectedImageIndex]}
+                    alt={product.name}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    onLoad={(e) => {
+                      const img = e.target as HTMLImageElement;
+                      if (img.naturalWidth === 0) {
+                        setFailedImages(prev => { const n = new Set(prev); n.add(selectedImageIndex); return n; });
+                        if (selectedImageIndex > 0) setSelectedImageIndex(0);
+                      }
+                    }}
+                    onError={() => {
                       setFailedImages(prev => { const n = new Set(prev); n.add(selectedImageIndex); return n; });
-                      if (selectedImageIndex > 0) setSelectedImageIndex(0);
-                    }
-                  }}
-                  onError={() => {
-                    setFailedImages(prev => { const n = new Set(prev); n.add(selectedImageIndex); return n; });
-                  }}
-                />
+                    }}
+                  />
+                  {/* Expand hint */}
+                  <div className="absolute bottom-3 right-3 p-1.5 rounded bg-black/40 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </div>
+                </>
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-3">
                   <DiamondMark className="w-12 h-12" />
@@ -275,6 +372,8 @@ export default function ProductDetail() {
                 </div>
               )}
             </div>
+
+            {/* Thumbnail strip */}
             {images.length > 1 && (
               <div className="grid grid-cols-5 gap-2">
                 {images.map((img: string, idx: number) => (
@@ -343,7 +442,7 @@ export default function ProductDetail() {
               </div>
             )}
 
-            {/* ── Other narrative lines (craftsmanship notes etc.) ── */}
+            {/* ── Other narrative lines ── */}
             {parsed.otherLines.length > 0 && (
               <div className="mb-6">
                 <ul className="space-y-2">
@@ -359,7 +458,7 @@ export default function ProductDetail() {
               </div>
             )}
 
-            {/* ── Specifications (Size) ── */}
+            {/* ── Specifications ── */}
             {parsed.sizeBlock && (
               <div className="mb-6 border-t border-border pt-6">
                 <h3 className="text-xs tracking-[0.25em] uppercase text-muted-foreground mb-3 font-semibold">

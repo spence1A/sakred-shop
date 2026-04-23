@@ -71,7 +71,7 @@ export const quoteRequests = mysqlTable("quoteRequests", {
   clientEmail: varchar("clientEmail", { length: 320 }).notNull(),
   clientPhone: varchar("clientPhone", { length: 20 }),
   notes: text("notes"),
-  status: mysqlEnum("status", ["pending", "quoted", "completed", "cancelled"]).default("pending").notNull(),
+  status: mysqlEnum("status", ["pending", "quoted", "accepted", "declined"]).default("pending").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
