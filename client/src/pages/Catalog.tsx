@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useSearch, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { proxyImageUrl } from "@/lib/imageProxy";
@@ -28,8 +28,6 @@ export default function Catalog() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const scrollRestoredRef = useRef(false);
-  const SCROLL_KEY = `catalog-scroll-${categorySlug}-${debouncedSearch}`;
 
   // Debounce search input (300ms)
   useEffect(() => {
@@ -48,32 +46,7 @@ export default function Catalog() {
   useEffect(() => {
     setOffset(0);
     setAllProducts([]);
-    scrollRestoredRef.current = false;
   }, [categorySlug, debouncedSearch]);
-
-  // Save scroll position before navigating away
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [SCROLL_KEY]);
-
-  // Restore scroll position after products load
-  useEffect(() => {
-    if (scrollRestoredRef.current || allProducts.length === 0) return;
-    const saved = sessionStorage.getItem(SCROLL_KEY);
-    if (saved) {
-      const y = parseInt(saved, 10);
-      // Small delay to let the DOM render
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: y, behavior: 'instant' });
-        scrollRestoredRef.current = true;
-        sessionStorage.removeItem(SCROLL_KEY);
-      });
-    }
-  }, [allProducts, SCROLL_KEY]);
 
   const { data: productsPage, isFetching } = trpc.products.list.useQuery({
     categoryId: selectedCategory?.id,
@@ -292,7 +265,7 @@ export default function Catalog() {
                   {allProducts.map((product) => {
                     const images = product.images ? JSON.parse(product.images) : [];
                     return (
-                      <Link key={product.id} href={`/product/${product.slug}`} onClick={() => sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))}>
+                      <Link key={product.id} href={`/product/${product.slug}`}>
                         <div className="group cursor-pointer">
                           <div className="relative overflow-hidden bg-card rounded-lg aspect-square mb-4 border border-border">
                             {images[0] ? (
