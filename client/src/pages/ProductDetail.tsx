@@ -213,6 +213,10 @@ export default function ProductDetail() {
   const rawImages: string[] = product?.images || [];
   const images = rawImages.filter((_, idx) => !failedImages.has(idx));
   const parsed = parseProductDescription(product.description || "");
+  // Use dedicated shortDesc field if available, otherwise fall back to parsed shortLines
+  const shortDescLines: string[] = product.shortDesc
+    ? product.shortDesc.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0 && !/^contact us$/i.test(l))
+    : parsed.shortLines;
 
   const handleAddToCart = () => {
     addItem({
@@ -300,12 +304,6 @@ export default function ProductDetail() {
 
             <h1 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">{product.name}</h1>
 
-            {product.sku && (
-              <p className="text-xs text-muted-foreground/60 tracking-widest uppercase mb-6">
-                SKU: {product.sku}
-              </p>
-            )}
-
             {/* Price */}
             {product.price ? (
               <div className="mb-6">
@@ -326,10 +324,10 @@ export default function ProductDetail() {
             <div className="border-t border-border mb-6" />
 
             {/* ── Short Description ── */}
-            {parsed.shortLines.length > 0 && (
+            {shortDescLines.length > 0 && (
               <div className="mb-6">
                 <ul className="space-y-2">
-                  {parsed.shortLines.map((line, i) => (
+                  {shortDescLines.map((line, i) => (
                     <li key={i} className="text-sm leading-relaxed text-foreground/80 flex gap-2.5">
                       <span className="text-accent mt-1.5 shrink-0">
                         <DiamondMark className="w-2 h-2" />

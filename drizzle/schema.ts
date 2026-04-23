@@ -48,6 +48,7 @@ export const products = mysqlTable("products", {
   slug: varchar("slug", { length: 500 }).notNull().unique(),
   sku: varchar("sku", { length: 100 }),
   description: text("description"),
+  shortDesc: text("short_desc"),
   dimensions: varchar("dimensions", { length: 500 }),
   price: varchar("price", { length: 100 }),
   images: text("images"), // JSON array of image URLs

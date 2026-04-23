@@ -60,9 +60,10 @@ export const appRouter = router({
       .query(async ({ input }) => {
         const product = await getProductBySlug(input.slug);
         if (!product) throw new Error("Product not found");
-        // Parse JSON fields
+        // Parse JSON fields; strip SKU (admin-only)
+        const { sku: _sku, ...publicProduct } = product;
         return {
-          ...product,
+          ...publicProduct,
           images: product.images ? JSON.parse(product.images) : [],
           additionalInfo: product.additionalInfo ? JSON.parse(product.additionalInfo) : {},
         };
