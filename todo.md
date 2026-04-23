@@ -75,3 +75,10 @@
 - [x] Updated database with full image sets (avg 3.3 images per product, up to 13)
 - [x] Verified gallery display on product detail pages (MIMAS Sofa shows 4 unique angles)
 - [x] Save final checkpoint v5
+
+## Phase 6 — Elegance & Polish
+- [x] Separate dimensions into a clean dedicated "Specifications" section on product detail pages
+- [x] Remove all emojis from the entire site (product descriptions, UI, disclaimers)
+- [x] Add luxury hero image to the homepage
+- [x] Elevate overall design elegance (typography, spacing, layout refinements)
+- [x] Save checkpoint v6 and deliver

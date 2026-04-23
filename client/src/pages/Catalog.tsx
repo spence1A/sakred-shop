@@ -8,6 +8,14 @@ import Footer from "@/components/Footer";
 
 const PAGE_SIZE = 24;
 
+function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 2L22 12L12 22L2 12L12 2Z" />
+    </svg>
+  );
+}
+
 export default function Catalog() {
   const search = useSearch();
   const params = new URLSearchParams(search);
@@ -185,7 +193,9 @@ export default function Catalog() {
             {/* Product grid */}
             {allProducts.length === 0 && !isFetching ? (
               <div className="text-center py-24 text-muted-foreground">
-                <div className="text-4xl mb-4">✦</div>
+                <div className="flex justify-center mb-4 opacity-20">
+                  <DiamondMark className="w-10 h-10" />
+                </div>
                 <p className="text-sm tracking-widest uppercase">No products found</p>
               </div>
             ) : (
@@ -205,8 +215,8 @@ export default function Catalog() {
                                 loading="lazy"
                               />
                             ) : (
-                              <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-2">
-                                <div className="text-4xl">✦</div>
+                              <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-3">
+                                <DiamondMark className="w-8 h-8" />
                                 <p className="text-xs tracking-widest uppercase">Sakred</p>
                               </div>
                             )}

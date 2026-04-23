@@ -1,11 +1,27 @@
 import { useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Copy, Download, Check } from "lucide-react";
+import { Copy, Download, Check, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 2L22 12L12 22L2 12L12 2Z" />
+    </svg>
+  );
+}
+
+function LoadingSpinner() {
+  return (
+    <div className="flex justify-center">
+      <div className="w-6 h-6 border-2 border-border border-t-foreground rounded-full animate-spin" />
+    </div>
+  );
+}
 
 export default function QuoteSummary() {
   const [location] = useLocation();
@@ -31,8 +47,8 @@ export default function QuoteSummary() {
       <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-4xl mb-4 animate-pulse">✦</div>
+          <div className="text-center space-y-4">
+            <LoadingSpinner />
             <p className="text-xs tracking-widest uppercase text-muted-foreground">Loading</p>
           </div>
         </div>
@@ -69,7 +85,9 @@ export default function QuoteSummary() {
         <div className="max-w-3xl mx-auto">
           {/* Header */}
           <div className="text-center mb-12">
-            <div className="text-3xl mb-4">✦</div>
+            <div className="flex justify-center mb-5 text-accent/60">
+              <DiamondMark className="w-6 h-6" />
+            </div>
             <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-3">Sakred</p>
             <h1 className="text-3xl md:text-4xl font-bold mb-2">Quote Request</h1>
             <p className="text-sm text-muted-foreground font-mono">#{quote.uid}</p>
@@ -135,8 +153,8 @@ export default function QuoteSummary() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 text-lg">
-                          ✦
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
+                          <DiamondMark className="w-5 h-5" />
                         </div>
                       )}
                     </div>
@@ -212,8 +230,9 @@ export default function QuoteSummary() {
           {/* Continue */}
           <div className="text-center">
             <Link href="/catalog">
-              <span className="text-xs tracking-widest uppercase text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                ← Continue Browsing
+              <span className="inline-flex items-center gap-2 text-xs tracking-widest uppercase text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                <ArrowLeft className="w-3 h-3" />
+                Continue Browsing
               </span>
             </Link>
           </div>

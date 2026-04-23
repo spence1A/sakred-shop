@@ -6,9 +6,17 @@ import { Link } from "wouter";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Trash2, Plus, Minus, ArrowRight, Info } from "lucide-react";
+import { Trash2, Plus, Minus, ArrowRight, ArrowLeft, Info } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 2L22 12L12 22L2 12L12 2Z" />
+    </svg>
+  );
+}
 
 export default function QuoteCart() {
   const { items, removeItem, updateQuantity, clear } = useQuoteCart();
@@ -78,7 +86,9 @@ export default function QuoteCart() {
       <div className="flex-1 container py-10">
         {items.length === 0 ? (
           <div className="text-center py-24">
-            <div className="text-5xl mb-6">✦</div>
+            <div className="flex justify-center mb-6 text-muted-foreground/20">
+              <DiamondMark className="w-12 h-12" />
+            </div>
             <h2 className="text-2xl font-bold mb-4">Your cart is empty</h2>
             <p className="text-muted-foreground mb-8 max-w-sm mx-auto">
               Browse our catalog and add items to your quote request.
@@ -112,8 +122,8 @@ export default function QuoteCart() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground/30 text-xl">
-                        ✦
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
+                        <DiamondMark className="w-6 h-6" />
                       </div>
                     )}
                   </div>
@@ -170,8 +180,9 @@ export default function QuoteCart() {
 
               <div className="pt-2">
                 <Link href="/catalog">
-                  <span className="text-xs tracking-widest uppercase text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                    ← Continue browsing
+                  <span className="inline-flex items-center gap-2 text-xs tracking-widest uppercase text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <ArrowLeft className="w-3 h-3" />
+                    Continue browsing
                   </span>
                 </Link>
               </div>

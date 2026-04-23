@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { ArrowRight } from "lucide-react";
 
 export default function Footer() {
   const categories = [
@@ -46,7 +47,8 @@ export default function Footer() {
             </p>
             <Link href="/catalog">
               <span className="text-sm text-foreground border-b border-foreground/30 hover:border-foreground transition-colors cursor-pointer pb-0.5">
-                Browse Catalog →
+                Browse Catalog
+                <ArrowRight className="inline-block ml-1 w-3 h-3" />
               </span>
             </Link>
           </div>

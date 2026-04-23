@@ -6,6 +6,22 @@ import { useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
+function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 2L22 12L12 22L2 12L12 2Z" />
+    </svg>
+  );
+}
+
+function LoadingSpinner() {
+  return (
+    <div className="flex justify-center">
+      <div className="w-6 h-6 border-2 border-border border-t-foreground rounded-full animate-spin" />
+    </div>
+  );
+}
+
 export default function AdminQuotes() {
   const { user, loading } = useAuth();
   const { data: quotes } = trpc.quotes.adminList.useQuery({ limit: 100 });
@@ -21,8 +37,8 @@ export default function AdminQuotes() {
       <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-4xl mb-4 animate-pulse">✦</div>
+          <div className="text-center space-y-4">
+            <LoadingSpinner />
             <p className="text-xs tracking-widest uppercase text-muted-foreground">Loading</p>
           </div>
         </div>
@@ -57,7 +73,9 @@ export default function AdminQuotes() {
       <div className="flex-1 container py-10">
         {!quotes || quotes.length === 0 ? (
           <div className="text-center py-24">
-            <div className="text-4xl mb-4">✦</div>
+            <div className="flex justify-center mb-4 text-muted-foreground/20">
+              <DiamondMark className="w-10 h-10" />
+            </div>
             <p className="text-sm tracking-widest uppercase text-muted-foreground">No quote requests yet</p>
           </div>
         ) : (
@@ -88,7 +106,7 @@ export default function AdminQuotes() {
                       return (
                         <tr key={quote.id} className="hover:bg-muted/20 transition-colors">
                           <td className="px-6 py-4 text-xs font-mono text-muted-foreground">
-                            {quote.uid.slice(0, 8)}…
+                            {quote.uid.slice(0, 8)}&hellip;
                           </td>
                           <td className="px-6 py-4 text-sm font-medium">{quote.clientName}</td>
                           <td className="px-6 py-4 text-sm text-muted-foreground hidden md:table-cell">

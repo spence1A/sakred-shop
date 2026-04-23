@@ -5,13 +5,50 @@ import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const CATEGORY_ICONS: Record<string, string> = {
-  living: "🛋",
-  dining: "🍽",
-  bedroom: "🛏",
-  bath: "🛁",
-  "home-office": "💼",
-  outdoor: "🌿",
+// Clean SVG diamond mark — replaces all emoji/glyph usage
+function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 2L22 12L12 22L2 12L12 2Z" />
+    </svg>
+  );
+}
+
+// Category icon map using clean SVG paths
+const CATEGORY_ICONS: Record<string, React.ReactNode> = {
+  living: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+      <polyline strokeLinecap="round" strokeLinejoin="round" points="9 22 9 12 15 12 15 22" />
+    </svg>
+  ),
+  dining: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18M3 12h18M3 18h18" />
+    </svg>
+  ),
+  bedroom: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2 20v-6a2 2 0 012-2h16a2 2 0 012 2v6M2 14V9a2 2 0 012-2h4V5a1 1 0 011-1h6a1 1 0 011 1v2h4a2 2 0 012 2v5" />
+    </svg>
+  ),
+  bath: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 12h16M4 12V6a2 2 0 012-2h2M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2v0" />
+    </svg>
+  ),
+  "home-office": (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5" aria-hidden="true">
+      <rect x="2" y="7" width="20" height="14" rx="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
+    </svg>
+  ),
+  outdoor: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z" />
+      <circle cx="12" cy="9" r="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
 };
 
 export default function Home() {
@@ -23,12 +60,24 @@ export default function Home() {
       <Navbar />
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border">
-        <div className="container py-24 md:py-40">
+      <section className="relative overflow-hidden border-b border-border min-h-[70vh] flex items-center">
+        {/* Background image */}
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: "url('/manus-storage/sakred-hero_9bb7b584.jpg')" }}
+          aria-hidden="true"
+        >
+          <div className="absolute inset-0 bg-background/70" />
+        </div>
+
+        <div className="relative container py-24 md:py-40">
           <div className="max-w-3xl">
-            <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-6">
-              Luxury Furniture Sourcing
-            </p>
+            <div className="flex items-center gap-3 mb-6">
+              <DiamondMark className="w-3 h-3 text-accent" />
+              <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground">
+                Luxury Furniture Sourcing
+              </p>
+            </div>
             <h1 className="text-5xl md:text-7xl font-bold leading-[1.05] mb-8">
               Curated with<br />
               <span className="italic font-normal">precision.</span>
@@ -44,15 +93,13 @@ export default function Home() {
                 </Button>
               </Link>
               <Link href="/quote-cart">
-                <Button size="lg" variant="outline" className="tracking-widest uppercase text-xs px-8 py-6">
+                <Button size="lg" variant="outline" className="tracking-widest uppercase text-xs px-8 py-6 bg-background/20 backdrop-blur-sm">
                   View Quote Cart
                 </Button>
               </Link>
             </div>
           </div>
         </div>
-        {/* Decorative line */}
-        <div className="absolute right-0 top-0 bottom-0 w-px bg-border hidden lg:block" />
       </section>
 
       {/* Categories */}
@@ -60,12 +107,15 @@ export default function Home() {
         <div className="container">
           <div className="flex items-end justify-between mb-12">
             <div>
-              <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-3">Collections</p>
+              <div className="flex items-center gap-2 mb-3">
+                <DiamondMark className="w-2.5 h-2.5 text-accent" />
+                <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground">Collections</p>
+              </div>
               <h2 className="text-3xl md:text-4xl font-bold">Shop by Room</h2>
             </div>
             <Link href="/catalog">
-              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer hidden md:block">
-                View all →
+              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer hidden md:flex items-center gap-1">
+                View all <ArrowRight className="w-3 h-3" />
               </span>
             </Link>
           </div>
@@ -74,7 +124,9 @@ export default function Home() {
             {categories?.map((cat) => (
               <Link key={cat.id} href={`/catalog?category=${cat.slug}`}>
                 <div className="group border border-border rounded-lg p-6 hover:bg-card hover:border-foreground/20 transition-all duration-300 text-center cursor-pointer">
-                  <div className="text-2xl mb-3">{CATEGORY_ICONS[cat.slug] || "✦"}</div>
+                  <div className="flex justify-center mb-3 text-muted-foreground group-hover:text-foreground transition-colors">
+                    {CATEGORY_ICONS[cat.slug] || <DiamondMark className="w-5 h-5" />}
+                  </div>
                   <p className="text-xs tracking-widest uppercase font-semibold">{cat.name}</p>
                 </div>
               </Link>
@@ -88,12 +140,15 @@ export default function Home() {
         <div className="container">
           <div className="flex items-end justify-between mb-12">
             <div>
-              <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-3">Featured</p>
+              <div className="flex items-center gap-2 mb-3">
+                <DiamondMark className="w-2.5 h-2.5 text-accent" />
+                <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground">Featured</p>
+              </div>
               <h2 className="text-3xl md:text-4xl font-bold">New Arrivals</h2>
             </div>
             <Link href="/catalog">
-              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer hidden md:block">
-                View all →
+              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer hidden md:flex items-center gap-1">
+                View all <ArrowRight className="w-3 h-3" />
               </span>
             </Link>
           </div>
@@ -113,8 +168,8 @@ export default function Home() {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/30 gap-2">
-                          <div className="text-4xl">✦</div>
+                        <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-3">
+                          <DiamondMark className="w-8 h-8" />
                           <p className="text-xs tracking-widest uppercase">Sakred</p>
                         </div>
                       )}
@@ -146,7 +201,11 @@ export default function Home() {
       <section className="py-20 md:py-28 bg-card/30">
         <div className="container">
           <div className="text-center mb-16">
-            <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-3">Process</p>
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <DiamondMark className="w-2.5 h-2.5 text-accent" />
+              <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground">Process</p>
+              <DiamondMark className="w-2.5 h-2.5 text-accent" />
+            </div>
             <h2 className="text-3xl md:text-4xl font-bold">How It Works</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">

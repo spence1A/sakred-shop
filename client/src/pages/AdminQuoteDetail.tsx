@@ -8,6 +8,22 @@ import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
+function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 2L22 12L12 22L2 12L12 2Z" />
+    </svg>
+  );
+}
+
+function LoadingSpinner() {
+  return (
+    <div className="flex justify-center">
+      <div className="w-6 h-6 border-2 border-border border-t-foreground rounded-full animate-spin" />
+    </div>
+  );
+}
+
 export default function AdminQuoteDetail() {
   const { user, loading } = useAuth();
   const [location] = useLocation();
@@ -26,8 +42,8 @@ export default function AdminQuoteDetail() {
       <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-4xl mb-4 animate-pulse">✦</div>
+          <div className="text-center space-y-4">
+            <LoadingSpinner />
             <p className="text-xs tracking-widest uppercase text-muted-foreground">Loading</p>
           </div>
         </div>
@@ -157,7 +173,9 @@ export default function AdminQuoteDetail() {
                       {images[0] ? (
                         <img src={images[0]} alt={snapshot.name} className="w-full h-full object-cover" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 text-xl">✦</div>
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
+                          <DiamondMark className="w-6 h-6" />
+                        </div>
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
