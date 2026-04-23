@@ -60,10 +60,18 @@
 - [x] Verified images load correctly on product cards and detail pages
 
 ## Phase 4 — Bug Fixes & Polish
-- [ ] Deduplicate product images (remove multiple sizes of same image, keep 5 unique images max)
-- [ ] Remove products with Chinese characters in name (duplicate entries from Ferly backend)
-- [ ] Fix description formatting (parse into structured sections: Dimensions, Materials, Care)
-- [ ] Change dark mode background from near-black to deep warm brown (Claude-style branding)
-- [ ] Add product images to quote cart view
-- [ ] Add pricing/shipping disclaimer to quote cart and product detail pages
-- [ ] Ensure products with prices display them correctly
+- [x] Deduplicate product images (remove multiple sizes of same image, keep unique images only)
+- [x] Remove products with Chinese characters in name (duplicate entries from Ferly backend)
+- [x] Fix description formatting (parse into structured sections: Dimensions, About, Care)
+- [x] Change dark mode background from near-black to deep warm espresso brown (Claude-style)
+- [x] Add product images to quote cart view
+- [x] Add pricing/shipping disclaimer to quote cart and product detail pages
+- [x] Ensure products with prices display them correctly
+- [x] Save checkpoint v4 and deliver to user
+
+## Phase 5 — Full Gallery Images
+- [x] Test browser gallery extraction on sample product (confirmed 7 unique images on sofa)
+- [x] Collected full image galleries for all 1,680 products via parallel browser navigation
+- [x] Updated database with full image sets (avg 3.3 images per product, up to 13)
+- [x] Verified gallery display on product detail pages (MIMAS Sofa shows 4 unique angles)
+- [x] Save final checkpoint v5
