@@ -1,9 +1,6 @@
 import { useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { Button } from "@/components/ui/button";
-import { Copy, Download, Check, ArrowLeft } from "lucide-react";
-import { toast } from "sonner";
-import { useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -26,22 +23,7 @@ function LoadingSpinner() {
 export default function QuoteSummary() {
   const [location] = useLocation();
   const uid = location.split("/quote/")[1] || location.split("/").pop() || "";
-  const [copied, setCopied] = useState(false);
-
   const { data: quote, isLoading } = trpc.quotes.getByUid.useQuery({ uid });
-
-  const copyLink = () => {
-    const url = `${window.location.origin}/quote/${uid}`;
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    toast.success("Quote link copied to clipboard");
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const downloadPDF = () => {
-    // Open the server-side PDF generation endpoint in a new tab
-    window.open(`/api/quote/${uid}/pdf`, "_blank");
-  };
 
   if (isLoading) {
     return (
@@ -143,43 +125,7 @@ export default function QuoteSummary() {
             </div>
           </div>
 
-          {/* Share link */}
-          <div className="bg-card border border-border rounded-lg p-8 mb-8">
-            <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3">Share This Quote</p>
-            <p className="text-sm text-muted-foreground mb-4">
-              Send this link to your manufacturer or team to share the full quote details.
-            </p>
-            <div className="bg-background border border-border rounded-lg px-4 py-3 font-mono text-xs break-all text-muted-foreground mb-4">
-              {typeof window !== "undefined" ? window.location.origin : ""}/quote/{uid}
-            </div>
-            <div className="flex gap-3">
-              <Button
-                variant="outline"
-                onClick={copyLink}
-                className="tracking-widest uppercase text-xs"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-3 h-3 mr-2" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3 h-3 mr-2" />
-                    Copy Link
-                  </>
-                )}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={downloadPDF}
-                className="tracking-widest uppercase text-xs"
-              >
-                <Download className="w-3 h-3 mr-2" />
-                Download PDF
-              </Button>
-            </div>
-          </div>
+
 
           {/* Continue */}
           <div className="text-center">
