@@ -168,13 +168,17 @@ function parseProductDescription(raw: string): ParsedDescription {
 
 export default function ProductDetail() {
   const [location] = useLocation();
-  const slug = location.split("/product/")[1] || location.split("/").pop() || "";
+  // Only extract slug when we're actually on a product page to avoid spurious queries during route transitions
+  const slug = location.includes("/product/") ? location.split("/product/")[1] : "";
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [added, setAdded] = useState(false);
   const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
 
-  const { data: product, isLoading } = trpc.products.getBySlug.useQuery({ slug });
+  const { data: product, isLoading } = trpc.products.getBySlug.useQuery(
+    { slug },
+    { enabled: slug.length > 0 }
+  );
   const { addItem } = useQuoteCart();
 
   if (isLoading) {
