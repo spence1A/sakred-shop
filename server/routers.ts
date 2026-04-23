@@ -45,13 +45,14 @@ export const appRouter = router({
           categoryId: z.number().optional(),
           limit: z.number().default(50),
           offset: z.number().default(0),
+          search: z.string().optional(),
         })
       )
       .query(async ({ input }) => {
         if (input.categoryId) {
-          return getProductsByCategory(input.categoryId, input.limit, input.offset);
+          return getProductsByCategory(input.categoryId, input.limit, input.offset, input.search);
         }
-        return getAllProducts(input.limit, input.offset);
+        return getAllProducts(input.limit, input.offset, input.search);
       }),
 
     getBySlug: publicProcedure

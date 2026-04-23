@@ -2,7 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Copy, ExternalLink } from "lucide-react";
+import { ChevronLeft, Copy, ExternalLink, Download } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
@@ -213,7 +213,7 @@ export default function AdminQuoteDetail() {
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button
               variant="outline"
               onClick={copyLink}
@@ -228,6 +228,12 @@ export default function AdminQuoteDetail() {
                 View Public Quote
               </Button>
             </Link>
+            <a href={`/api/quote/${quote.uid}/pdf`} target="_blank" rel="noopener noreferrer">
+              <Button variant="default" className="tracking-widest uppercase text-xs">
+                <Download className="w-3 h-3 mr-2" />
+                Download PDF
+              </Button>
+            </a>
           </div>
         </div>
       </div>

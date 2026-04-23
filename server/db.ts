@@ -1,4 +1,4 @@
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, like, and, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, categories, products, quoteRequests, quoteItems, InsertQuoteRequest, InsertQuoteItem } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -95,9 +95,18 @@ export async function getCategories() {
   return db.select().from(categories).orderBy(categories.name);
 }
 
-export async function getProductsByCategory(categoryId: number, limit = 50, offset = 0) {
+export async function getProductsByCategory(categoryId: number, limit = 50, offset = 0, search?: string) {
   const db = await getDb();
   if (!db) return [];
+  if (search) {
+    const pattern = `%${search}%`;
+    return db
+      .select()
+      .from(products)
+      .where(and(eq(products.categoryId, categoryId), or(like(products.name, pattern), like(products.sku, pattern))))
+      .limit(limit)
+      .offset(offset);
+  }
   return db
     .select()
     .from(products)
@@ -113,9 +122,18 @@ export async function getProductBySlug(slug: string) {
   return result[0];
 }
 
-export async function getAllProducts(limit = 50, offset = 0) {
+export async function getAllProducts(limit = 50, offset = 0, search?: string) {
   const db = await getDb();
   if (!db) return [];
+  if (search) {
+    const pattern = `%${search}%`;
+    return db
+      .select()
+      .from(products)
+      .where(or(like(products.name, pattern), like(products.sku, pattern)))
+      .limit(limit)
+      .offset(offset);
+  }
   return db.select().from(products).limit(limit).offset(offset);
 }
 

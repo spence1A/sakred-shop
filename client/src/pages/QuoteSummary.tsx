@@ -39,7 +39,8 @@ export default function QuoteSummary() {
   };
 
   const downloadPDF = () => {
-    toast.info("PDF download coming soon");
+    // Open the server-side PDF generation endpoint in a new tab
+    window.open(`/api/quote/${uid}/pdf`, "_blank");
   };
 
   if (isLoading) {

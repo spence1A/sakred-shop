@@ -89,3 +89,10 @@
 - [x] Fix affected products (cleared broken image arrays for 52 products with missing ferlyliving.com files)
 - [x] Fix 58 URL-encoded Chinese slugs in database so product pages load correctly
 - [x] Verify fix across catalog and product detail pages
+
+## Phase 8 — Search, PDF Quote, Hero Fix & Image List
+- [x] Add keyword search bar to catalog page (filter by name/SKU)
+- [x] Fix hero image appearance on light/white theme
+- [x] Verify PDF quote download works (item name, SKU, qty, description)
+- [x] Build PDF quote download (server-side pdfkit, SAKRED header, client info, items table)
+- [x] Export full list of products missing images as CSV for user (52 products)

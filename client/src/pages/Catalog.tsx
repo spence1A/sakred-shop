@@ -1,8 +1,9 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useSearch, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { SlidersHorizontal, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { SlidersHorizontal, X, Search } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -24,6 +25,14 @@ export default function Catalog() {
   const [offset, setOffset] = useState(0);
   const [allProducts, setAllProducts] = useState<any[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  // Debounce search input (300ms)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const { data: categories } = trpc.categories.list.useQuery();
 
@@ -32,16 +41,17 @@ export default function Catalog() {
     [categories, categorySlug]
   );
 
-  // Reset when category changes
+  // Reset when category or search changes
   useEffect(() => {
     setOffset(0);
     setAllProducts([]);
-  }, [categorySlug]);
+  }, [categorySlug, debouncedSearch]);
 
   const { data: productsPage, isFetching } = trpc.products.list.useQuery({
     categoryId: selectedCategory?.id,
     limit: PAGE_SIZE,
     offset,
+    search: debouncedSearch || undefined,
   });
 
   // Accumulate products as pages load
@@ -61,6 +71,11 @@ export default function Catalog() {
   const hasMore = (productsPage?.length ?? 0) === PAGE_SIZE;
   const topLevelCats = categories?.filter((c) => !c.parentId) || [];
 
+  const clearSearch = useCallback(() => {
+    setSearchQuery("");
+    setDebouncedSearch("");
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
@@ -71,9 +86,31 @@ export default function Catalog() {
           <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-2">
             {selectedCategory ? "Collection" : "All Collections"}
           </p>
-          <h1 className="text-3xl md:text-4xl font-bold">
-            {selectedCategory ? selectedCategory.name : "Catalog"}
-          </h1>
+          <div className="flex flex-col sm:flex-row sm:items-end gap-6">
+            <h1 className="text-3xl md:text-4xl font-bold flex-1">
+              {selectedCategory ? selectedCategory.name : "Catalog"}
+            </h1>
+            {/* Search bar */}
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <Input
+                type="text"
+                placeholder="Search by name or SKU..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 pr-8 text-sm tracking-wide bg-card border-border"
+              />
+              {searchQuery && (
+                <button
+                  onClick={clearSearch}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -170,23 +207,36 @@ export default function Catalog() {
               </div>
             )}
 
-            {/* Active filter chip */}
-            {selectedCategory && (
-              <div className="flex items-center gap-2 mb-6">
-                <span className="text-xs tracking-widest uppercase text-muted-foreground">Filtering:</span>
-                <span className="flex items-center gap-1 bg-card border border-border rounded-full px-3 py-1 text-xs">
-                  {selectedCategory.name}
-                  <Link href="/catalog">
-                    <X className="w-3 h-3 ml-1 cursor-pointer hover:text-destructive" />
-                  </Link>
-                </span>
-              </div>
-            )}
+            {/* Active filter chips */}
+            <div className="flex flex-wrap items-center gap-2 mb-6">
+              {selectedCategory && (
+                <>
+                  <span className="text-xs tracking-widest uppercase text-muted-foreground">Filtering:</span>
+                  <span className="flex items-center gap-1 bg-card border border-border rounded-full px-3 py-1 text-xs">
+                    {selectedCategory.name}
+                    <Link href={debouncedSearch ? `/catalog?q=${encodeURIComponent(debouncedSearch)}` : "/catalog"}>
+                      <X className="w-3 h-3 ml-1 cursor-pointer hover:text-destructive" />
+                    </Link>
+                  </span>
+                </>
+              )}
+              {debouncedSearch && (
+                <>
+                  {!selectedCategory && <span className="text-xs tracking-widest uppercase text-muted-foreground">Search:</span>}
+                  <span className="flex items-center gap-1 bg-card border border-border rounded-full px-3 py-1 text-xs">
+                    &ldquo;{debouncedSearch}&rdquo;
+                    <button onClick={clearSearch}>
+                      <X className="w-3 h-3 ml-1 cursor-pointer hover:text-destructive" />
+                    </button>
+                  </span>
+                </>
+              )}
+            </div>
 
             {/* Product count */}
             {allProducts.length > 0 && (
               <p className="text-xs text-muted-foreground tracking-widest uppercase mb-6">
-                {allProducts.length} items
+                {allProducts.length}{hasMore ? "+" : ""} items
               </p>
             )}
 
@@ -196,7 +246,17 @@ export default function Catalog() {
                 <div className="flex justify-center mb-4 opacity-20">
                   <DiamondMark className="w-10 h-10" />
                 </div>
-                <p className="text-sm tracking-widest uppercase">No products found</p>
+                <p className="text-sm tracking-widest uppercase">
+                  {debouncedSearch ? `No results for "${debouncedSearch}"` : "No products found"}
+                </p>
+                {debouncedSearch && (
+                  <button
+                    onClick={clearSearch}
+                    className="mt-4 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
+                  >
+                    Clear search
+                  </button>
+                )}
               </div>
             ) : (
               <>

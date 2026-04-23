@@ -67,33 +67,33 @@ export default function Home() {
           style={{ backgroundImage: "url('/manus-storage/sakred-hero_9bb7b584.jpg')" }}
           aria-hidden="true"
         >
-          <div className="absolute inset-0 bg-background/70" />
+          <div className="absolute inset-0" style={{ background: 'rgba(15, 10, 5, 0.65)' }} />
         </div>
 
         <div className="relative container py-24 md:py-40">
           <div className="max-w-3xl">
             <div className="flex items-center gap-3 mb-6">
-              <DiamondMark className="w-3 h-3 text-accent" />
-              <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground">
+              <DiamondMark className="w-3 h-3 text-amber-300/80" />
+              <p className="text-xs tracking-[0.3em] uppercase text-white/60">
                 Luxury Furniture Sourcing
               </p>
             </div>
-            <h1 className="text-5xl md:text-7xl font-bold leading-[1.05] mb-8">
+            <h1 className="text-5xl md:text-7xl font-bold leading-[1.05] mb-8 text-white">
               Curated with<br />
               <span className="italic font-normal">precision.</span>
             </h1>
-            <p className="text-lg text-muted-foreground max-w-xl mb-10 leading-relaxed">
+            <p className="text-lg text-white/70 max-w-xl mb-10 leading-relaxed">
               Discover an exquisite collection of handcrafted furniture. Browse, select, and submit your quote — we handle the rest.
             </p>
             <div className="flex flex-wrap gap-4">
               <Link href="/catalog">
-                <Button size="lg" className="tracking-widest uppercase text-xs px-8 py-6">
+                <Button size="lg" className="tracking-widest uppercase text-xs px-8 py-6 bg-amber-700/90 hover:bg-amber-700 text-white border-0">
                   Browse Catalog
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
               </Link>
               <Link href="/quote-cart">
-                <Button size="lg" variant="outline" className="tracking-widest uppercase text-xs px-8 py-6 bg-background/20 backdrop-blur-sm">
+                <Button size="lg" variant="outline" className="tracking-widest uppercase text-xs px-8 py-6 border-white/30 text-white hover:bg-white/10 bg-transparent">
                   View Quote Cart
                 </Button>
               </Link>
