@@ -112,8 +112,8 @@
 - [x] Save checkpoint v10 and deliver
 
 ## Phase 11 — Admin Fix, SKU Privacy, Premium Quote UI & PDF Redesign
-- [ ] Fix /admin 404 route (should redirect to /admin/quotes)
-- [ ] Verify SKU is hidden from ALL client-facing pages (quote cart, quote summary, PDF)
-- [ ] Enlarge product images in quote cart for premium feel
-- [ ] Enlarge product images in quote summary for premium feel
-- [ ] Redesign quote PDF: show only date submitted, SKU, product name, quantity, special requests, product image (no Sakred branding, no client name, no price)
+- [x] Fix /admin 404 route (should redirect to /admin/quotes)
+- [x] Verify SKU is hidden from ALL client-facing pages (quote cart, quote summary, PDF)
+- [x] Enlarge product images in quote cart for premium feel
+- [x] Enlarge product images in quote summary for premium feel
+- [x] Redesign quote PDF: show only date submitted, SKU, product name, quantity, special requests, product image (no Sakred branding, no client name, no price)

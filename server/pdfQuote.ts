@@ -86,6 +86,21 @@ export function registerPdfQuoteRoute(app: Express) {
         .fillColor("#1a1a1a")
         .text(createdDate, MARGIN, doc.y + 3);
 
+      // ── Global notes (if any) ───────────────────────────────────────────
+      if (quoteReq.notes) {
+        doc.moveDown(0.8);
+        doc
+          .font("Helvetica")
+          .fontSize(9)
+          .fillColor("#999999")
+          .text("SPECIAL REQUESTS", MARGIN, doc.y, { characterSpacing: 1.5 });
+        doc
+          .font("Helvetica")
+          .fontSize(10)
+          .fillColor("#333333")
+          .text(quoteReq.notes, MARGIN, doc.y + 4, { width: CONTENT_W });
+      }
+
       doc.moveDown(1.2);
       doc
         .moveTo(MARGIN, doc.y)
