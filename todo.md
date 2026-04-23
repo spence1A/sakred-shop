@@ -82,3 +82,10 @@
 - [x] Add luxury hero image to the homepage
 - [x] Elevate overall design elegance (typography, spacing, layout refinements)
 - [x] Save checkpoint v6 and deliver
+
+## Phase 7 — Image Bug Fix
+- [x] Diagnose why some products (e.g. tv-stand-复制, sideboard-32) have no images
+- [x] Identify all products with null/empty/broken image data in the database
+- [x] Fix affected products (cleared broken image arrays for 52 products with missing ferlyliving.com files)
+- [x] Fix 58 URL-encoded Chinese slugs in database so product pages load correctly
+- [x] Verify fix across catalog and product detail pages

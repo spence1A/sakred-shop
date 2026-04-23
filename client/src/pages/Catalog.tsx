@@ -213,13 +213,14 @@ export default function Catalog() {
                                 alt={product.name}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                                 loading="lazy"
+                                onLoad={(e) => { const el = e.target as HTMLImageElement; if (el.naturalWidth === 0) { el.style.display = 'none'; (el.nextElementSibling as HTMLElement)?.classList.remove('hidden'); } }}
+                                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden'); }}
                               />
-                            ) : (
-                              <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-3">
-                                <DiamondMark className="w-8 h-8" />
-                                <p className="text-xs tracking-widest uppercase">Sakred</p>
-                              </div>
-                            )}
+                            ) : null}
+                            <div className={`w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-3 ${images[0] ? 'hidden' : ''}`}>
+                              <DiamondMark className="w-8 h-8" />
+                              <p className="text-xs tracking-widest uppercase">Sakred</p>
+                            </div>
                           </div>
                           <div className="space-y-1">
                             <h3 className="text-sm font-semibold leading-snug group-hover:text-accent transition-colors line-clamp-2">

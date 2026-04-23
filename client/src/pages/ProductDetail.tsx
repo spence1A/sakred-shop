@@ -115,10 +115,12 @@ function expandDimLabel(abbr: string): string {
 
 export default function ProductDetail() {
   const [location] = useLocation();
+  // Keep slug as-is from URL (the DB stores URL-encoded slugs like tv-stand-%e5%a4%8d%e5%88%b6)
   const slug = location.split("/product/")[1] || location.split("/").pop() || "";
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [added, setAdded] = useState(false);
+  const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
 
   const { data: product, isLoading } = trpc.products.getBySlug.useQuery({ slug });
   const { addItem } = useQuoteCart();
@@ -156,7 +158,8 @@ export default function ProductDetail() {
     );
   }
 
-  const images: string[] = product.images || [];
+  const rawImages: string[] = product?.images || [];
+  const images = rawImages.filter((_, idx) => !failedImages.has(idx));
   const parsed = parseDescription(product.description || "");
 
   // Resolve dimensions: prefer the dedicated product.dimensions field, fall back to parsed
@@ -200,6 +203,20 @@ export default function ProductDetail() {
                   src={images[selectedImageIndex]}
                   alt={product.name}
                   className="w-full h-full object-cover"
+                  onLoad={(e) => {
+                    const img = e.target as HTMLImageElement;
+                    if (img.naturalWidth === 0) {
+                      setFailedImages(prev => {
+                        const next = new Set(prev);
+                        next.add(selectedImageIndex);
+                        return next;
+                      });
+                      if (selectedImageIndex > 0) setSelectedImageIndex(0);
+                    }
+                  }}
+                  onError={() => {
+                    setFailedImages(prev => { const n = new Set(prev); n.add(selectedImageIndex); return n; });
+                  }}
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-3">
@@ -220,7 +237,13 @@ export default function ProductDetail() {
                         : "border-border hover:border-foreground/40"
                     }`}
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img
+                      src={img}
+                      alt=""
+                      className="w-full h-full object-cover"
+                      onLoad={(e) => { const el = e.target as HTMLImageElement; if (el.naturalWidth === 0) setFailedImages(prev => { const n = new Set(prev); n.add(idx); return n; }); }}
+                      onError={() => setFailedImages(prev => { const n = new Set(prev); n.add(idx); return n; })}
+                    />
                   </button>
                 ))}
               </div>
