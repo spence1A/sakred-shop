@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSearch, Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { proxyImageUrl } from "@/lib/imageProxy";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal, X, Search, Hammer, Clock, Ruler, Palette } from "lucide-react";
@@ -230,27 +229,30 @@ export default function Catalog() {
   }, [allProducts, SCROLL_KEY]);
 
   // ── IntersectionObserver infinite scroll ──────────────────────────────────
+  // Re-attach whenever hasMore OR isFetching changes so the observer always
+  // has the latest state and retries after a fetch completes.
   useEffect(() => {
+    if (!hasMore) return; // nothing left to load
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry.isIntersecting && !isFetchingRef.current && hasMore) {
+        if (entry.isIntersecting && !isFetchingRef.current) {
           setOffset((prev) => prev + PAGE_SIZE);
         }
       },
       {
-        // Fire 300px before the sentinel enters the viewport — gives time to load
-        rootMargin: "0px 0px 300px 0px",
+        // Fire 400px before the sentinel enters the viewport
+        rootMargin: "0px 0px 400px 0px",
         threshold: 0,
       }
     );
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore]); // re-attach when hasMore changes so we stop observing when done
+  }, [hasMore, isFetching]); // re-attach after each fetch so missed triggers are retried
 
   const topLevelCats = categories?.filter((c) => !c.parentId) || [];
 
@@ -451,7 +453,7 @@ export default function Catalog() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {allProducts.map((product) => {
                     const images = product.images ? JSON.parse(product.images) : [];
-                    const thumb = images[0] ? proxyImageUrl(images[0]) : null;
+                    const thumb = images[0] || null;
                     return (
                       <Link
                         key={product.id}
