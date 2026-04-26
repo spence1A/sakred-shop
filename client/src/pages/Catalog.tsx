@@ -134,6 +134,8 @@ export default function Catalog() {
   const sentinelRef = useRef<HTMLDivElement>(null);
   // Guard: prevent double-triggering while a fetch is already in-flight
   const isFetchingRef = useRef(false);
+  // Keep a ref of offset so the accumulate effect always sees the latest value
+  const offsetRef = useRef(0);
 
   // Show custom order popup once per session
   useEffect(() => {
@@ -157,6 +159,7 @@ export default function Catalog() {
 
   const { data: categories } = trpc.categories.list.useQuery();
 
+  // selectedCategory is only used for display (filter chip, sidebar highlight) — NOT for the query
   const selectedCategory = useMemo(
     () => categories?.find((c) => c.slug === categorySlug) || null,
     [categories, categorySlug]
@@ -164,14 +167,18 @@ export default function Catalog() {
 
   // Reset when category or search changes
   useEffect(() => {
+    offsetRef.current = 0;
     setOffset(0);
     setAllProducts([]);
     setHasMore(true);
     isFetchingRef.current = false;
   }, [categorySlug, debouncedSearch]);
 
+  // Pass categorySlug directly — server resolves it to an ID.
+  // This eliminates the race condition where selectedCategory?.id was undefined
+  // until the categories query resolved, causing a second fetch that reset offset to 0.
   const { data: productsPage, isFetching } = trpc.products.list.useQuery({
-    categoryId: selectedCategory?.id,
+    categorySlug: categorySlug || undefined,
     limit: PAGE_SIZE,
     offset,
     search: debouncedSearch || undefined,
@@ -182,12 +189,18 @@ export default function Catalog() {
     isFetchingRef.current = isFetching;
   }, [isFetching]);
 
+  // Keep offsetRef in sync whenever offset state changes
+  useEffect(() => {
+    offsetRef.current = offset;
+  }, [offset]);
+
   // Accumulate products and update hasMore when a page arrives
   useEffect(() => {
     if (!productsPage) return;
     const pageIsFull = productsPage.length === PAGE_SIZE;
     setHasMore(pageIsFull);
-    if (offset === 0) {
+    // Use offsetRef.current (always fresh) instead of the stale `offset` closure
+    if (offsetRef.current === 0) {
       setAllProducts(productsPage);
     } else {
       setAllProducts((prev) => {
@@ -507,6 +520,18 @@ export default function Catalog() {
                 {isFetching && allProducts.length > 0 && (
                   <div className="flex justify-center py-10">
                     <div className="w-6 h-6 border-2 border-border border-t-foreground rounded-full animate-spin" />
+                  </div>
+                )}
+
+                {/* Load More button — reliable fallback for when IntersectionObserver doesn't fire */}
+                {hasMore && !isFetching && allProducts.length > 0 && (
+                  <div className="flex justify-center mt-10">
+                    <button
+                      onClick={() => setOffset((prev) => prev + PAGE_SIZE)}
+                      className="px-8 py-3 text-xs tracking-[0.2em] uppercase border border-border hover:border-foreground hover:text-foreground text-muted-foreground transition-all duration-200"
+                    >
+                      Load More
+                    </button>
                   </div>
                 )}
 

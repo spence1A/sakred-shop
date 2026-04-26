@@ -44,15 +44,24 @@ export const appRouter = router({
     list: publicProcedure
       .input(
         z.object({
+          // Accept either categoryId (legacy) or categorySlug (preferred — avoids client-side race)
           categoryId: z.number().optional(),
+          categorySlug: z.string().optional(),
           limit: z.number().default(50),
           offset: z.number().default(0),
           search: z.string().optional(),
         })
       )
       .query(async ({ input }) => {
-        if (input.categoryId) {
-          return getProductsByCategory(input.categoryId, input.limit, input.offset, input.search);
+        // Resolve slug → id server-side so the client never has to wait for categories to load
+        let resolvedCategoryId = input.categoryId;
+        if (!resolvedCategoryId && input.categorySlug) {
+          const cats = await getCategories();
+          const match = cats.find((c: any) => c.slug === input.categorySlug);
+          resolvedCategoryId = match?.id;
+        }
+        if (resolvedCategoryId) {
+          return getProductsByCategory(resolvedCategoryId, input.limit, input.offset, input.search);
         }
         return getAllProducts(input.limit, input.offset, input.search);
       }),
