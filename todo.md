@@ -151,3 +151,10 @@
 - [x] Show subtle spinner at bottom while loading next batch
 - [x] Save checkpoint v15 and deliver
 - [x] Fix scroll position restore when navigating back from product detail (save on link click, restore reliably on mount)
+
+## Phase 16 — Custom Order Info Popup on Product Detail
+- [x] Show popup once per session when visitor first lands on /catalog (any category) — NOT on product detail pages
+- [x] Popup covers: custom wood/material/fabric/swatch selection, 45+ day lead times, alternate dimensions at increased price
+- [x] Use sessionStorage flag so it shows only once per browser session regardless of how many catalog pages they visit
+- [x] Mobile-friendly bottom sheet, desktop centered dialog
+- [x] Save checkpoint v16 and deliver

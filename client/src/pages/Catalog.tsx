@@ -3,9 +3,102 @@ import { useSearch, Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { proxyImageUrl } from "@/lib/imageProxy";
 import { Input } from "@/components/ui/input";
-import { SlidersHorizontal, X, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { SlidersHorizontal, X, Search, Hammer, Clock, Ruler, Palette } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+const CUSTOM_ORDER_SEEN_KEY = "sakred-custom-order-seen";
+
+function CustomOrderPopup({ onClose }: { onClose: () => void }) {
+  // Lock body scroll while open
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm px-0 sm:px-4"
+      onClick={onClose}
+    >
+      {/* Sheet / Dialog */}
+      <div
+        className="relative w-full sm:max-w-lg bg-card text-card-foreground rounded-t-2xl sm:rounded-2xl shadow-2xl border border-border overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-border">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+              <Hammer className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold tracking-tight">Everything is Custom Built</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">Here's what that means for your order</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-full hover:bg-muted transition-colors text-muted-foreground hover:text-foreground shrink-0 mt-0.5"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="px-6 py-5 space-y-4">
+          <div className="flex gap-3">
+            <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0 mt-0.5">
+              <Palette className="w-3.5 h-3.5 text-amber-500" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold mb-0.5">Choose Your Materials</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Every piece is made to order. When you request a quote, we'll present you with the full palette of available wood species, fabric options, leather grades, stone finishes, and hardware — complete with swatches — so you can customize to match your space perfectly.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <div className="w-7 h-7 rounded-full bg-blue-500/10 flex items-center justify-center shrink-0 mt-0.5">
+              <Clock className="w-3.5 h-3.5 text-blue-500" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold mb-0.5">45+ Day Lead Times</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Because each piece is handcrafted overseas and shipped directly to you, plan for 45 days or more from order confirmation to delivery. Your quote will include an estimated timeline and full shipping cost.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <div className="w-7 h-7 rounded-full bg-green-500/10 flex items-center justify-center shrink-0 mt-0.5">
+              <Ruler className="w-3.5 h-3.5 text-green-500" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold mb-0.5">Alternate Dimensions Available</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Many pieces can be produced in custom sizes to fit your exact space. Alternate dimensions are available and will be reflected as an adjusted price in your quote.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 pb-6 pt-2">
+          <Button
+            className="w-full tracking-widest uppercase text-xs"
+            onClick={onClose}
+          >
+            Got It — Browse the Catalog
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const PAGE_SIZE = 24;
 
@@ -32,6 +125,8 @@ export default function Catalog() {
   const [allProducts, setAllProducts] = useState<any[]>([]);
   // hasMore tracks whether the last fetched page was full — stable across re-renders
   const [hasMore, setHasMore] = useState(true);
+  // Show custom-order popup once per session
+  const [showCustomOrderPopup, setShowCustomOrderPopup] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -40,6 +135,20 @@ export default function Catalog() {
   const sentinelRef = useRef<HTMLDivElement>(null);
   // Guard: prevent double-triggering while a fetch is already in-flight
   const isFetchingRef = useRef(false);
+
+  // Show custom order popup once per session
+  useEffect(() => {
+    if (!sessionStorage.getItem(CUSTOM_ORDER_SEEN_KEY)) {
+      // Small delay so the catalog grid starts loading first
+      const t = setTimeout(() => setShowCustomOrderPopup(true), 600);
+      return () => clearTimeout(t);
+    }
+  }, []); // empty deps — only run on first mount
+
+  const dismissCustomOrderPopup = useCallback(() => {
+    sessionStorage.setItem(CUSTOM_ORDER_SEEN_KEY, "1");
+    setShowCustomOrderPopup(false);
+  }, []);
 
   // Debounce search input (300ms)
   useEffect(() => {
@@ -152,6 +261,11 @@ export default function Catalog() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
+      {/* Custom order info popup — shown once per session */}
+      {showCustomOrderPopup && (
+        <CustomOrderPopup onClose={dismissCustomOrderPopup} />
+      )}
+
       <Navbar />
 
       {/* Page header */}
