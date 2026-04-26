@@ -1,14 +1,18 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import { useSearch, Link } from "wouter";
+import { useSearch, Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { proxyImageUrl } from "@/lib/imageProxy";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SlidersHorizontal, X, Search } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 const PAGE_SIZE = 24;
+
+// Stable sessionStorage key helpers
+function scrollKey(categorySlug: string, search: string) {
+  return `catalog-scroll|${categorySlug}|${search}`;
+}
 
 function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -20,16 +24,22 @@ function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
 
 export default function Catalog() {
   const search = useSearch();
+  const [location] = useLocation();
   const params = new URLSearchParams(search);
   const categorySlug = params.get("category") || "";
 
   const [offset, setOffset] = useState(0);
   const [allProducts, setAllProducts] = useState<any[]>([]);
+  // hasMore tracks whether the last fetched page was full — stable across re-renders
+  const [hasMore, setHasMore] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const scrollRestoredRef = useRef(false);
-  const SCROLL_KEY = `catalog-scroll-${categorySlug}-${debouncedSearch}`;
+
+  // Sentinel ref for IntersectionObserver
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  // Guard: prevent double-triggering while a fetch is already in-flight
+  const isFetchingRef = useRef(false);
 
   // Debounce search input (300ms)
   useEffect(() => {
@@ -48,22 +58,9 @@ export default function Catalog() {
   useEffect(() => {
     setOffset(0);
     setAllProducts([]);
-    scrollRestoredRef.current = false;
+    setHasMore(true);
+    isFetchingRef.current = false;
   }, [categorySlug, debouncedSearch]);
-
-  // Restore scroll position after products load
-  useEffect(() => {
-    if (scrollRestoredRef.current || allProducts.length === 0) return;
-    const saved = sessionStorage.getItem(SCROLL_KEY);
-    if (saved) {
-      const y = parseInt(saved, 10);
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: y, behavior: 'instant' });
-        scrollRestoredRef.current = true;
-        sessionStorage.removeItem(SCROLL_KEY);
-      });
-    }
-  }, [allProducts, SCROLL_KEY]);
 
   const { data: productsPage, isFetching } = trpc.products.list.useQuery({
     categoryId: selectedCategory?.id,
@@ -72,9 +69,16 @@ export default function Catalog() {
     search: debouncedSearch || undefined,
   });
 
-  // Accumulate products as pages load
+  // Keep isFetchingRef in sync so the observer closure always has the latest value
+  useEffect(() => {
+    isFetchingRef.current = isFetching;
+  }, [isFetching]);
+
+  // Accumulate products and update hasMore when a page arrives
   useEffect(() => {
     if (!productsPage) return;
+    const pageIsFull = productsPage.length === PAGE_SIZE;
+    setHasMore(pageIsFull);
     if (offset === 0) {
       setAllProducts(productsPage);
     } else {
@@ -84,9 +88,61 @@ export default function Catalog() {
         return [...prev, ...newItems];
       });
     }
-  }, [productsPage, offset]);
+  }, [productsPage]); // intentionally omit offset — we only care when productsPage changes
 
-  const hasMore = (productsPage?.length ?? 0) === PAGE_SIZE;
+  // ── Scroll position save/restore ──────────────────────────────────────────
+  const SCROLL_KEY = scrollKey(categorySlug, debouncedSearch);
+
+  // Save scroll position whenever the user clicks a product link
+  const saveScroll = useCallback(() => {
+    sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+  }, [SCROLL_KEY]);
+
+  // Restore scroll position once products are loaded (only on first mount for this key)
+  const scrollRestoredRef = useRef(false);
+  useEffect(() => {
+    // Reset the restored flag when the key changes (new category/search)
+    scrollRestoredRef.current = false;
+  }, [SCROLL_KEY]);
+
+  useEffect(() => {
+    if (scrollRestoredRef.current) return;
+    if (allProducts.length === 0) return;
+    const saved = sessionStorage.getItem(SCROLL_KEY);
+    if (!saved) return;
+    const y = parseInt(saved, 10);
+    // Use a small delay to let the grid paint before scrolling
+    const raf = requestAnimationFrame(() => {
+      window.scrollTo({ top: y, behavior: "instant" });
+      scrollRestoredRef.current = true;
+      sessionStorage.removeItem(SCROLL_KEY);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [allProducts, SCROLL_KEY]);
+
+  // ── IntersectionObserver infinite scroll ──────────────────────────────────
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry.isIntersecting && !isFetchingRef.current && hasMore) {
+          setOffset((prev) => prev + PAGE_SIZE);
+        }
+      },
+      {
+        // Fire 300px before the sentinel enters the viewport — gives time to load
+        rootMargin: "0px 0px 300px 0px",
+        threshold: 0,
+      }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore]); // re-attach when hasMore changes so we stop observing when done
+
   const topLevelCats = categories?.filter((c) => !c.parentId) || [];
 
   const clearSearch = useCallback(() => {
@@ -176,7 +232,7 @@ export default function Catalog() {
             {/* Mobile filter bar */}
             <div className="lg:hidden flex items-center justify-between mb-6">
               <p className="text-sm text-muted-foreground">
-                {allProducts.length} items
+                {allProducts.length}{hasMore ? "+" : ""} items
               </p>
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -251,9 +307,9 @@ export default function Catalog() {
               )}
             </div>
 
-            {/* Product count */}
+            {/* Product count — desktop */}
             {allProducts.length > 0 && (
-              <p className="text-xs text-muted-foreground tracking-widest uppercase mb-6">
+              <p className="hidden lg:block text-xs text-muted-foreground tracking-widest uppercase mb-6">
                 {allProducts.length}{hasMore ? "+" : ""} items
               </p>
             )}
@@ -281,21 +337,28 @@ export default function Catalog() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {allProducts.map((product) => {
                     const images = product.images ? JSON.parse(product.images) : [];
+                    const thumb = images[0] ? proxyImageUrl(images[0]) : null;
                     return (
-                      <Link key={product.id} href={`/product/${product.slug}`} onClick={() => sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))}>
+                      <Link
+                        key={product.id}
+                        href={`/product/${product.slug}`}
+                        onClick={saveScroll}
+                      >
                         <div className="group cursor-pointer">
                           <div className="relative overflow-hidden bg-card rounded-lg aspect-square mb-4 border border-border">
-                            {images[0] ? (
+                            {thumb ? (
                               <img
-                                src={images[0]}
+                                src={thumb}
                                 alt={product.name}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                                 loading="lazy"
-                                onLoad={(e) => { const el = e.target as HTMLImageElement; if (el.naturalWidth === 0) { el.style.display = 'none'; (el.nextElementSibling as HTMLElement)?.classList.remove('hidden'); } }}
-                                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden'); }}
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).style.display = "none";
+                                  (e.target as HTMLImageElement).nextElementSibling?.classList.remove("hidden");
+                                }}
                               />
                             ) : null}
-                            <div className={`w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-3 ${images[0] ? 'hidden' : ''}`}>
+                            <div className={`w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-3 ${thumb ? "hidden" : ""}`}>
                               <DiamondMark className="w-8 h-8" />
                               <p className="text-xs tracking-widest uppercase">Sakred</p>
                             </div>
@@ -321,23 +384,19 @@ export default function Catalog() {
                   })}
                 </div>
 
-                {/* Load more */}
-                {hasMore && (
-                  <div className="text-center mt-12">
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      onClick={() => setOffset((prev) => prev + PAGE_SIZE)}
-                      disabled={isFetching}
-                      className="tracking-widest uppercase text-xs px-10"
-                    >
-                      {isFetching ? "Loading..." : "Load More"}
-                    </Button>
+                {/* Infinite scroll sentinel — observed by IntersectionObserver */}
+                <div ref={sentinelRef} className="h-1 w-full" aria-hidden="true" />
+
+                {/* Loading spinner shown while fetching next page */}
+                {isFetching && allProducts.length > 0 && (
+                  <div className="flex justify-center py-10">
+                    <div className="w-6 h-6 border-2 border-border border-t-foreground rounded-full animate-spin" />
                   </div>
                 )}
 
+                {/* End of catalog message */}
                 {!hasMore && allProducts.length > 0 && (
-                  <p className="text-center mt-12 text-xs text-muted-foreground tracking-widest uppercase">
+                  <p className="text-center mt-10 text-xs text-muted-foreground tracking-widest uppercase">
                     All {allProducts.length} items shown
                   </p>
                 )}

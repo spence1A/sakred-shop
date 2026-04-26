@@ -144,3 +144,10 @@
 - [x] /admin shows a branded login screen when unauthenticated (instead of redirecting to homepage)
 - [x] Login screen shows after auth check completes (no flash/redirect)
 - [x] Save checkpoint v14 and deliver
+
+## Phase 15 — Infinite Scroll on Catalog- [x] Replace "Load More" button with IntersectionObserver infinite scroll
+- [x] Fix any stall/pause bugs in pagination (cursor drift, double-fetch, loading flag stuck)
+- [x] Sentinel element triggers next page load when it enters viewport (300px threshold)
+- [x] Show subtle spinner at bottom while loading next batch
+- [x] Save checkpoint v15 and deliver
+- [x] Fix scroll position restore when navigating back from product detail (save on link click, restore reliably on mount)
