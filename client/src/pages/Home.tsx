@@ -178,11 +178,7 @@ export default function Home() {
                       <h3 className="text-sm font-semibold leading-snug group-hover:text-accent transition-colors line-clamp-2">
                         {product.name}
                       </h3>
-                      {product.sku && (
-                        <p className="text-xs text-muted-foreground/60 tracking-wide">
-                          SKU: {product.sku}
-                        </p>
-                      )}
+
                       {product.price ? (
                         <p className="text-sm font-semibold text-accent">{product.price}</p>
                       ) : (
