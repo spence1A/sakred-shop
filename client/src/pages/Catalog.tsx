@@ -559,7 +559,7 @@ export default function Catalog() {
                               <img
                                 src={thumb}
                                 alt={product.name}
-                                style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)" }}
+                                style={{ width: "100%", height: "100%", objectFit: "contain", padding: "10px", transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)" }}
                                 className="group-hover:scale-105"
                                 loading="lazy"
                                 onError={(e) => {

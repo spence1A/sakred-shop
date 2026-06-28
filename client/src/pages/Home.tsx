@@ -2,6 +2,7 @@ import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import WoodGrainCanvas from "@/components/WoodGrainCanvas";
 
 const HERO_IMAGE = "https://manus.space/manus-storage/sakred-hero_9bb7b584.jpg";
 
@@ -25,18 +26,9 @@ export default function Home() {
       {/* ── HERO ─────────────────────────────────────── */}
       <section className="relative overflow-hidden" style={{ minHeight: "90vh", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
 
-        {/* Full-bleed background image */}
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `url('${HERO_IMAGE}')`,
-            backgroundSize: "cover",
-            backgroundPosition: "center 30%",
-            backgroundRepeat: "no-repeat",
-          }}
-          aria-hidden="true"
-        >
-          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(15,10,5,0.18) 0%, rgba(15,10,5,0.55) 100%)" }} />
+        {/* Wood grain WebGL shader background */}
+        <div className="absolute inset-0" aria-hidden="true">
+          <WoodGrainCanvas className="absolute inset-0 w-full h-full" />
         </div>
 
         {/* Giant watermark letterform */}
@@ -147,14 +139,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Bottom caption */}
-        <div
-          className="absolute bottom-6 right-6 hidden md:block"
-          style={{ fontFamily: "monospace", fontSize: "11px", letterSpacing: "0.10em", color: "rgba(255,255,255,0.45)" }}
-          aria-hidden="true"
-        >
-          [ hero — moody styled living room ]
-        </div>
+
       </section>
 
       {/* ── CATEGORIES ───────────────────────────────── */}
@@ -312,7 +297,7 @@ export default function Home() {
                         <img
                           src={images[0]}
                           alt={product.name}
-                          style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)" }}
+                          style={{ width: "100%", height: "100%", objectFit: "contain", transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)", padding: "12px" }}
                           className="group-hover:scale-105"
                           loading="lazy"
                         />

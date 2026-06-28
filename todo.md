@@ -160,12 +160,20 @@
 - [x] Save checkpoint v16 and deliver
 
 ## Phase 17 — Design System Reskin (Warm Parchment / Cormorant Garamond)
-- [ ] index.css: switch to warm parchment palette, add Cormorant Garamond + Jost fonts, sharp button radius
-- [ ] Navbar.tsx: parchment bg, "CART" text label + circular badge, Jost nav links
-- [ ] Home.tsx: giant watermark letterform, Cormorant Garamond hero H1, sharp CTAs, tall product images
-- [ ] Catalog.tsx: collection header with watermark, tall product cards (3:4 ratio), warm gold eyebrow
-- [ ] ProductDetail.tsx: tall main image (4:5 ratio), Cormorant Garamond product name, breadcrumb style
-- [ ] QuoteCart.tsx: parchment palette, minimal form fields, sharp submit button
-- [ ] Footer.tsx: Cormorant Garamond brand name, Jost links
-- [ ] Verify no TypeScript errors, verify mobile layout
-- [ ] Save checkpoint v17 and deliver
+- [x] index.css: switch to warm parchment palette, add Cormorant Garamond + Jost fonts, sharp button radius
+- [x] Navbar.tsx: parchment bg, "CART" text label + circular badge, Jost nav links
+- [x] Home.tsx: giant watermark letterform, Cormorant Garamond hero H1, sharp CTAs, tall product images
+- [x] Catalog.tsx: collection header with watermark, tall product cards (3:4 ratio), warm gold eyebrow
+- [x] ProductDetail.tsx: tall main image (4:5 ratio), Cormorant Garamond product name, breadcrumb style
+- [x] QuoteCart.tsx: parchment palette, minimal form fields, sharp submit button
+- [x] Footer.tsx: Cormorant Garamond brand name, Jost links
+- [x] Verify no TypeScript errors, verify mobile layout
+- [x] Save checkpoint v17 and deliver
+
+## Phase 18 — Design Fixes
+- [ ] Switch color palette to warm cream/parchment (light bg, dark text) matching the uploaded design system
+- [ ] Remove "hero — moody styled living room" placeholder text from Home.tsx
+- [ ] Fix cut-off product images (use object-contain or correct aspect ratio)
+- [ ] Fix Callisto duplicate products in catalog (deduplicate query or DB)
+- [ ] Implement bold wood-grain WebGL shader for hero background (domain-warped ring noise, espresso→walnut→brass ramp, animated specular sheen, left-third darker scrim)
+- [ ] Save checkpoint v18 and deliver

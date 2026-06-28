@@ -1,4 +1,4 @@
-import { eq, desc, like, and, or } from "drizzle-orm";
+import { eq, desc, like, and, or, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, categories, products, quoteRequests, quoteItems, InsertQuoteRequest, InsertQuoteItem } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -104,6 +104,7 @@ export async function getProductsByCategory(categoryId: number, limit = 50, offs
       .select()
       .from(products)
       .where(and(eq(products.categoryId, categoryId), or(like(products.name, pattern), like(products.sku, pattern))))
+      .orderBy(asc(products.id))
       .limit(limit)
       .offset(offset);
   }
@@ -111,6 +112,7 @@ export async function getProductsByCategory(categoryId: number, limit = 50, offs
     .select()
     .from(products)
     .where(eq(products.categoryId, categoryId))
+    .orderBy(asc(products.id))
     .limit(limit)
     .offset(offset);
 }
@@ -131,10 +133,11 @@ export async function getAllProducts(limit = 50, offset = 0, search?: string) {
       .select()
       .from(products)
       .where(or(like(products.name, pattern), like(products.sku, pattern)))
+      .orderBy(asc(products.id))
       .limit(limit)
       .offset(offset);
   }
-  return db.select().from(products).limit(limit).offset(offset);
+  return db.select().from(products).orderBy(asc(products.id)).limit(limit).offset(offset);
 }
 
 export async function createQuoteRequest(data: InsertQuoteRequest) {
