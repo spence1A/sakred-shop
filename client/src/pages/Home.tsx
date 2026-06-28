@@ -31,7 +31,7 @@ export default function Home() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          background: "#F0E8DF",
+          background: "#F1E9E0",
         }}
       >
         {/* Grain canvas — cream bg with dark grain lines */}

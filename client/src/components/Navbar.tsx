@@ -171,7 +171,7 @@ export default function Navbar() {
               top: "50%",
               left: catalogScrolled ? "50%" : "0",
               transform: catalogScrolled ? "translate(-50%, -50%)" : "translateY(-50%)",
-              transition: "left 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1)",
+              transition: "left 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1)",
               zIndex: 3,
               whiteSpace: "nowrap",
               textDecoration: "none",
@@ -182,11 +182,11 @@ export default function Navbar() {
               style={{
                 fontFamily: "'Cormorant Garamond', serif",
                 fontWeight: catalogScrolled ? 600 : 500,
-                fontSize: catalogScrolled ? "clamp(28px, 5vw, 44px)" : "clamp(14px, 2.5vw, 17px)",
+                fontSize: catalogScrolled ? "clamp(40px, 7vw, 64px)" : "clamp(14px, 2.5vw, 17px)",
                 letterSpacing: "0.28em",
                 color: "var(--foreground)",
                 display: "block",
-                transition: "font-size 0.8s cubic-bezier(0.16,1,0.3,1), font-weight 0.8s ease",
+                transition: "font-size 1s cubic-bezier(0.16,1,0.3,1), font-weight 1s ease, letter-spacing 1s ease",
               }}
             >
               Sakred

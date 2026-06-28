@@ -302,7 +302,7 @@ export default function Catalog() {
       <Navbar />
 
       {/* Collection header — page title */}
-      <div className="container" style={{ paddingTop: "40px", paddingBottom: "8px" }}>
+      <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "40px 24px 8px" }}>
         <div
           style={{
             fontFamily: "'Jost', sans-serif",
@@ -348,8 +348,8 @@ export default function Catalog() {
         </div>
       </div>
 
-      <div className="flex-1 container" style={{ paddingTop: "40px", paddingBottom: "80px" }}>
-        <div>
+      <div className="flex-1" style={{ paddingTop: "40px", paddingBottom: "80px" }}>
+        <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 24px" }}>
           {/* Main content — full width, no sidebar */}
           <div className="min-w-0">
             {/* Mobile filter bar — kept for mobile search/filter access */}
