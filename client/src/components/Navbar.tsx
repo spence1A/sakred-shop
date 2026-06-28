@@ -100,10 +100,36 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 bg-background/98 backdrop-blur-sm border-b border-border/60" style={{ position: "relative" }}>
+      {/*
+        Layout strategy for catalog scroll animation:
+        - The inner container is position:relative with a fixed height.
+        - The wordmark is ALWAYS position:absolute so CSS can transition left/transform.
+        - When not scrolled: left=0, transform=translateY(-50%) → sits at the left edge (normal navbar position).
+        - When scrolled on catalog: left=50%, transform=translate(-50%,-50%) → centered.
+        - Nav links and right actions fade out via opacity transition.
+        - A transparent placeholder <div> on the left keeps the flex layout from collapsing.
+      */}
       <div className="container h-14 md:h-16" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
 
-        {/* Wordmark — on catalog scroll: moves to center and becomes the true header */}
-        <Link href="/">
+        {/* Invisible placeholder to hold left-side flex space */}
+        <div style={{ visibility: "hidden", fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: "clamp(14px, 2.5vw, 17px)", letterSpacing: "0.28em", whiteSpace: "nowrap" }} aria-hidden="true">
+          Sakred
+        </div>
+
+        {/* Wordmark — always absolute, transitions left+transform for smooth slide to center */}
+        <Link
+          href="/"
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: catalogScrolled ? "50%" : "0",
+            transform: catalogScrolled ? "translate(-50%, -50%)" : "translateY(-50%)",
+            transition: "left 0.75s cubic-bezier(0.16,1,0.3,1), transform 0.75s cubic-bezier(0.16,1,0.3,1)",
+            zIndex: 2,
+            whiteSpace: "nowrap",
+            textDecoration: "none",
+          }}
+        >
           <span
             className="cursor-pointer select-none uppercase"
             style={{
@@ -112,13 +138,7 @@ export default function Navbar() {
               fontSize: "clamp(14px, 2.5vw, 17px)",
               letterSpacing: "0.28em",
               color: "var(--foreground)",
-              position: catalogScrolled ? "absolute" : "relative",
-              left: catalogScrolled ? "50%" : "auto",
-              top: catalogScrolled ? "50%" : "auto",
-              transform: catalogScrolled ? "translate(-50%, -50%)" : "none",
-              transition: "left 0.7s cubic-bezier(0.16,1,0.3,1), top 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1)",
-              zIndex: 2,
-              whiteSpace: "nowrap",
+              display: "block",
             }}
           >
             Sakred
