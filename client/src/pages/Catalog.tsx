@@ -146,10 +146,6 @@ export default function Catalog() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  // Scroll state for SAKRED wordmark animation
-  const [scrolled, setScrolled] = useState(false);
-  // Search toggle
-  const [searchOpen, setSearchOpen] = useState(false);
   // Quote cart
   const { addItem } = useQuoteCart();
 
@@ -172,13 +168,6 @@ export default function Catalog() {
   const dismissCustomOrderPopup = useCallback(() => {
     sessionStorage.setItem(CUSTOM_ORDER_SEEN_KEY, "1");
     setShowCustomOrderPopup(false);
-  }, []);
-
-  // Scroll listener for SAKRED wordmark animation
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Debounce search input (300ms)
