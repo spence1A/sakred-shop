@@ -301,34 +301,7 @@ export default function Catalog() {
 
       <Navbar />
 
-      {/* Collection header — page title */}
-      <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "40px 24px 8px" }}>
-        <div
-          style={{
-            fontFamily: "'Jost', sans-serif",
-            fontSize: "10px",
-            letterSpacing: "0.28em",
-            textTransform: "uppercase",
-            color: "var(--accent)",
-            marginBottom: "8px",
-          }}
-        >
-          {selectedCategory ? "Collection" : "All Collections"}
-        </div>
-        <h1
-          style={{
-            fontFamily: "'Cormorant Garamond', serif",
-            fontWeight: 300,
-            fontSize: "clamp(2rem, 5vw, 3.2rem)",
-            margin: 0,
-            lineHeight: 1.1,
-          }}
-        >
-          {selectedCategory ? selectedCategory.name : "The Collection"}
-        </h1>
-      </div>
-
-      {/* Mobile-only collections row — desktop collections are now in the morphing navbar */}
+      {/* Mobile-only collections row — desktop collections are in the morphing navbar */}
       <div className="lg:hidden" style={{ borderBottom: "1px solid var(--border)", background: "var(--background)" }}>
         <div className="container" style={{ paddingTop: 0, paddingBottom: 0 }}>
           <div style={{ display: "flex", alignItems: "center", overflowX: "auto", gap: 0 }}>

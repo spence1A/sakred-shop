@@ -163,18 +163,18 @@ export default function Navbar() {
             Sakred
           </div>
 
-          {/* Wordmark — always absolute, slides to center + grows on catalog scroll */}
+          {/* Wordmark — fixed at left:0 always; on catalog scroll grows in-place via font-size only */}
           <Link
             href="/"
             style={{
               position: "absolute",
               top: "50%",
-              left: catalogScrolled ? "50%" : "0",
-              transform: catalogScrolled ? "translate(-50%, -50%)" : "translateY(-50%)",
-              transition: "left 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1)",
+              left: isCatalog ? "50%" : "0",
+              transform: isCatalog ? "translate(-50%, -50%)" : "translateY(-50%)",
               zIndex: 3,
               whiteSpace: "nowrap",
               textDecoration: "none",
+              // No transition on left/transform — they're set once based on page type, not scroll
             }}
           >
             <span
@@ -186,25 +186,26 @@ export default function Navbar() {
                 letterSpacing: "0.28em",
                 color: "var(--foreground)",
                 display: "block",
-                transition: "font-size 1s cubic-bezier(0.16,1,0.3,1), font-weight 1s ease, letter-spacing 1s ease",
+                transition: "font-size 1s cubic-bezier(0.16,1,0.3,1), font-weight 1s ease",
               }}
             >
               Sakred
             </span>
           </Link>
 
-          {/* Center: nav links (non-catalog or un-scrolled catalog) */}
-          {!catalogScrolled && (
-            <div
-              className="hidden lg:flex items-center gap-7"
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: "50%",
-                transform: "translate(-50%, -50%)",
-                pointerEvents: "auto",
-              }}
-            >
+          {/* Center: nav links — fade out on catalog scroll */}
+          <div
+            className="hidden lg:flex items-center gap-7"
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              transform: "translate(-50%, -50%)",
+              pointerEvents: catalogScrolled || isCatalog ? "none" : "auto",
+              opacity: catalogScrolled || isCatalog ? 0 : 1,
+              transition: "opacity 0.5s ease",
+            }}
+          >
               {navLinks.map((link) => {
                 const active = location.startsWith("/catalog") && categorySlug === link.slug;
                 return (
@@ -227,8 +228,7 @@ export default function Navbar() {
                   </Link>
                 );
               })}
-            </div>
-          )}
+          </div>
 
           {/* Right: Cart (always) + Admin (fades on catalog scroll) */}
           <div className="flex items-center gap-4 md:gap-5" style={{ flexShrink: 0 }}>
