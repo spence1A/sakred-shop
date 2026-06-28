@@ -179,9 +179,19 @@
 - [x] Save checkpoint v18 and deliver
 
 ## Phase 19 — Correct Design System Implementation
-- [ ] Remove dark WebGL wood grain shader from hero — replace with cream background + subtle SVG linen texture
-- [ ] Apply correct warm cream palette: bg #F0E8DF, text #2B211A, accent #A8854E, muted #8B7355
-- [ ] Large faint "Sakred" serif watermark in hero (same cream tone, barely visible)
-- [ ] Navbar: cream/linen background, dark brown text, no dark mode
-- [ ] Ensure all pages use the light cream palette (not dark)
-- [ ] Save checkpoint v19 and deliver
+- [x] Remove dark WebGL wood grain shader from hero — replace with cream background + subtle SVG linen texture
+- [x] Apply correct warm cream palette: bg #F0E8DF, text #2B211A, accent #A8854E, muted #8B7355
+- [x] Large faint "Sakred" serif watermark in hero (same cream tone, barely visible)
+- [x] Navbar: cream/linen background, dark brown text, no dark mode
+- [x] Ensure all pages use the light cream palette (not dark)
+- [x] Save checkpoint v19 and deliver
+
+## Phase 20 — Visual Fixes & Premium Effects
+- [x] Fix light mode text contrast — hero text now cream (#F0E8DF) on dark wood grain shader
+- [x] Smooth image hover — 1.4s cubic-bezier(0.16,1,0.3,1) transition on all product cards
+- [x] Clean image containers — white (#FFFFFF) bg, no padding, object-contain on all cards
+- [x] Heavy footer "Sakred" wordmark — clamp(80px,18vw,220px), weight 700, dark espresso, full-width
+- [x] Wood grain WebGL shader as full hero background (live-edge plank, domain-warped ring noise, espresso→walnut→brass, animated specular sheen)
+- [x] Animated film grain overlay — WebGL2 shader, screen blend, ~20fps, fixed position over entire site
+- [x] Sticky navbar thin animated grain strip — 3px wood grain canvas, fades in when scrolled > 60px
+- [x] Save checkpoint v20 and deliver

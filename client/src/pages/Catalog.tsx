@@ -550,7 +550,7 @@ export default function Catalog() {
                             style={{
                               position: "relative",
                               overflow: "hidden",
-                              background: "var(--muted)",
+                              background: "#FFFFFF",
                               aspectRatio: "3 / 4",
                               marginBottom: "16px",
                             }}
@@ -559,8 +559,8 @@ export default function Catalog() {
                               <img
                                 src={thumb}
                                 alt={product.name}
-                                style={{ width: "100%", height: "100%", objectFit: "contain", padding: "10px", transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)" }}
-                                className="group-hover:scale-105"
+                                style={{ width: "100%", height: "100%", objectFit: "contain", transition: "transform 1.4s cubic-bezier(0.16,1,0.3,1)" }}
+                                className="group-hover:scale-103"
                                 loading="lazy"
                                 onError={(e) => {
                                   (e.target as HTMLImageElement).style.display = "none";

@@ -28,7 +28,7 @@ export default function Footer() {
     color: "var(--muted-foreground)",
     display: "block",
     paddingBottom: "8px",
-    transition: "color 0.15s",
+    transition: "color 0.2s",
   };
 
   return (
@@ -37,9 +37,10 @@ export default function Footer() {
         borderTop: "1px solid var(--border)",
         background: "var(--background)",
         marginTop: "auto",
+        overflow: "hidden",
       }}
     >
-      <div className="container" style={{ paddingTop: "72px", paddingBottom: "48px" }}>
+      <div className="container" style={{ paddingTop: "72px", paddingBottom: "0" }}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-14">
 
           {/* Brand column */}
@@ -128,6 +129,7 @@ export default function Footer() {
           style={{
             borderTop: "1px solid var(--border)",
             paddingTop: "24px",
+            paddingBottom: "24px",
             display: "flex",
             flexDirection: "column",
             gap: "8px",
@@ -155,6 +157,35 @@ export default function Footer() {
             Modern Heirlooms — Est. MMXXVI
           </p>
         </div>
+      </div>
+
+      {/* Giant footer wordmark — heavy, dark, full-width */}
+      <div
+        aria-hidden="true"
+        style={{
+          width: "100%",
+          overflow: "hidden",
+          lineHeight: 0.85,
+          userSelect: "none",
+          pointerEvents: "none",
+        }}
+      >
+        <span
+          style={{
+            display: "block",
+            fontFamily: "'Cormorant Garamond', serif",
+            fontWeight: 700,
+            fontSize: "clamp(80px, 18vw, 220px)",
+            letterSpacing: "-0.01em",
+            color: "var(--foreground)",
+            opacity: 0.88,
+            textAlign: "center",
+            lineHeight: 0.9,
+            paddingBottom: "0.05em",
+          }}
+        >
+          SAKRED
+        </span>
       </div>
     </footer>
   );

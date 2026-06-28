@@ -1,14 +1,89 @@
 import { Link, useLocation } from "wouter";
 import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useQuoteCart } from "@/hooks/useQuoteCart";
+
+function NavGrainStrip({ visible }: { visible: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
+    if (!gl) return;
+
+    const VERT = `#version 300 es\nin vec2 a_pos;\nvoid main(){gl_Position=vec4(a_pos,0.,1.);}\n`;
+    const FRAG = `#version 300 es\nprecision mediump float;\nuniform float u_t;\nuniform vec2 u_res;\nout vec4 o;\nfloat h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}\nfloat fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*n(p);p*=2.1;a*=.5;}return v;}\nvoid main(){\nvec2 uv=gl_FragCoord.xy/u_res;\nfloat grain_x=uv.x*u_res.x*.12;\nfloat warp=fbm(vec2(grain_x*.08,u_t*.03))*2.4;\nfloat ring=sin((grain_x+warp)*0.55+u_t*.04)*0.5+0.5;\nring=pow(ring,1.8);\nvec3 espresso=vec3(.169,.129,.102);\nvec3 walnut=vec3(.353,.275,.212);\nvec3 brass=vec3(.659,.522,.306);\nvec3 col=mix(espresso,mix(walnut,brass,ring*ring),ring);\nfloat streak=pow(fbm(vec2(grain_x*.25,u_t*.02+uv.y*8.)),3.)*0.4;\ncol+=brass*streak;\no=vec4(col,1.);\n}`;
+
+    const compileShader = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    };
+    const vert = compileShader(gl.VERTEX_SHADER, VERT);
+    const frag = compileShader(gl.FRAGMENT_SHADER, FRAG);
+    if (!vert || !frag) return;
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, vert); gl.attachShader(prog, frag); gl.linkProgram(prog);
+    const buf = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, "a_pos");
+    const uT = gl.getUniformLocation(prog, "u_t");
+    const uRes = gl.getUniformLocation(prog, "u_res");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+
+    let raf = 0;
+    const render = (now: number) => {
+      raf = requestAnimationFrame(render);
+      if (prefersReduced) return;
+      gl.useProgram(prog);
+      gl.uniform1f(uT, now * 0.001);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    raf = requestAnimationFrame(render);
+    return () => { cancelAnimationFrame(raf); gl.deleteProgram(prog); gl.deleteBuffer(buf); };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: "3px",
+        width: "100%",
+        opacity: visible ? 1 : 0,
+        transition: "opacity 0.6s ease",
+        pointerEvents: "none",
+      }}
+    />
+  );
+}
 
 export default function Navbar() {
   const [location] = useLocation();
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { count } = useQuoteCart();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const navLinks = [
     { label: "Living", href: "/catalog?category=living" },
@@ -20,7 +95,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 bg-background/98 backdrop-blur-sm border-b border-border/60">
+    <nav className="sticky top-0 z-50 bg-background/98 backdrop-blur-sm border-b border-border/60" style={{ position: "relative" }}>
       <div className="container flex items-center justify-between h-14 md:h-16">
 
         {/* Wordmark */}
@@ -136,6 +211,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
+      <NavGrainStrip visible={scrolled} />
     </nav>
   );
 }

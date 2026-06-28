@@ -2,6 +2,7 @@ import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import WoodGrainCanvas from "@/components/WoodGrainCanvas";
 
 const HERO_IMAGE = "https://manus.space/manus-storage/sakred-hero_9bb7b584.jpg";
 
@@ -30,47 +31,10 @@ export default function Home() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          background: "var(--background)",
         }}
       >
-        {/* Subtle diagonal linen texture — SVG pattern overlay */}
-        <svg
-          className="absolute inset-0 w-full h-full pointer-events-none"
-          aria-hidden="true"
-          style={{ opacity: 0.18 }}
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <pattern id="linen" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-              <line x1="0" y1="0" x2="0" y2="60" stroke="#8B7355" strokeWidth="0.5" />
-              <line x1="20" y1="0" x2="20" y2="60" stroke="#8B7355" strokeWidth="0.3" />
-              <line x1="40" y1="0" x2="40" y2="60" stroke="#8B7355" strokeWidth="0.3" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#linen)" />
-        </svg>
-
-        {/* Giant "Sakred" watermark — same cream tone, barely visible */}
-        <div
-          className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
-          aria-hidden="true"
-        >
-          <span
-            style={{
-              fontFamily: "'Cormorant Garamond', serif",
-              fontWeight: 300,
-              fontSize: "clamp(160px, 28vw, 400px)",
-              lineHeight: 1,
-              color: "var(--foreground)",
-              opacity: 0.055,
-              letterSpacing: "0.02em",
-              userSelect: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
-            Sakred
-          </span>
-        </div>
+        {/* Moving wood grain shader — full hero background */}
+        <WoodGrainCanvas className="absolute inset-0 w-full h-full" />
 
         {/* Hero content */}
         <div className="relative container sk-rise" style={{ paddingTop: "100px", paddingBottom: "100px" }}>
@@ -81,7 +45,7 @@ export default function Home() {
               fontSize: "11px",
               letterSpacing: "0.34em",
               textTransform: "uppercase",
-              color: "var(--accent)",
+              color: "#A8854E",
               marginBottom: "24px",
             }}
           >
@@ -95,7 +59,7 @@ export default function Home() {
               fontWeight: 300,
               fontSize: "clamp(2.8rem, 7vw, 5.5rem)",
               lineHeight: 1.06,
-              color: "var(--foreground)",
+              color: "#F0E8DF",
               maxWidth: "14ch",
               margin: "0 0 28px 0",
             }}
@@ -109,7 +73,7 @@ export default function Home() {
               fontFamily: "'Jost', sans-serif",
               fontSize: "15px",
               lineHeight: 1.85,
-              color: "var(--muted-foreground)",
+              color: "rgba(240,232,223,0.72)",
               maxWidth: "46ch",
               marginBottom: "44px",
             }}
@@ -124,8 +88,8 @@ export default function Home() {
                 style={{
                   display: "inline-block",
                   padding: "14px 34px",
-                  background: "var(--foreground)",
-                  color: "var(--background)",
+                  background: "#F0E8DF",
+                  color: "#2B211A",
                   fontFamily: "'Jost', sans-serif",
                   fontSize: "11px",
                   letterSpacing: "0.20em",
@@ -142,8 +106,8 @@ export default function Home() {
                 style={{
                   display: "inline-block",
                   padding: "14px 34px",
-                  border: "1px solid var(--foreground)",
-                  color: "var(--foreground)",
+                  border: "1px solid rgba(240,232,223,0.7)",
+                  color: "#F0E8DF",
                   fontFamily: "'Jost', sans-serif",
                   fontSize: "11px",
                   letterSpacing: "0.20em",
@@ -305,7 +269,7 @@ export default function Home() {
                       style={{
                         position: "relative",
                         overflow: "hidden",
-                        background: "var(--muted)",
+                        background: "#FFFFFF",
                         aspectRatio: "3 / 4",
                         marginBottom: "20px",
                       }}
@@ -314,8 +278,8 @@ export default function Home() {
                         <img
                           src={images[0]}
                           alt={product.name}
-                          style={{ width: "100%", height: "100%", objectFit: "contain", transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)", padding: "12px" }}
-                          className="group-hover:scale-105"
+                          style={{ width: "100%", height: "100%", objectFit: "contain", transition: "transform 1.4s cubic-bezier(0.16,1,0.3,1)" }}
+                          className="group-hover:scale-103"
                           loading="lazy"
                         />
                       ) : (
