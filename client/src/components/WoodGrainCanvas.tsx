@@ -95,19 +95,21 @@ void main() {
   float micro = noise(vec2(p.x * 60.0, p.y * 8.0 + t * 0.4)) * 0.15;
   line = clamp(line + micro * line, 0.0, 1.0);
 
-  // Color: lines are dark charcoal, gaps are near-transparent cream
-  // Alpha: lines are opaque, cream zones are very transparent
-  vec3 lineColor = vec3(0.16, 0.15, 0.14); // dark charcoal
-  float lineAlpha = line * 0.82;            // lines: mostly opaque
-  float bgAlpha   = (1.0 - line) * 0.04;   // cream bg: nearly transparent
+  // INVERTED: cream is the dominant background, dark lines are the grain
+  // The canvas is mostly opaque cream; only the thin lines are dark charcoal.
+  vec3 creamColor = vec3(0.941, 0.910, 0.875); // #F0E8DF cream linen
+  vec3 lineColor  = vec3(0.17, 0.16, 0.15);    // dark ashy charcoal
 
-  // Composite: draw charcoal lines over a near-invisible cream wash
-  vec3 col = mix(vec3(0.941, 0.910, 0.875), lineColor, line);
-  float alpha = lineAlpha + bgAlpha;
+  // Blend: line=1 -> dark charcoal, line=0 -> cream
+  vec3 col = mix(creamColor, lineColor, line);
 
-  // Vignette — very subtle, just darkens edges slightly
+  // Alpha: cream zones are fully opaque, lines are also opaque (solid canvas)
+  // We want the whole canvas visible so the cream bg shows
+  float alpha = 0.92;
+
+  // Vignette — very subtle edge darkening
   float vig = uv.x * (1.0 - uv.x) * uv.y * (1.0 - uv.y) * 10.0;
-  alpha *= 0.75 + 0.25 * vig;
+  alpha *= 0.88 + 0.12 * vig;
 
   fragColor = vec4(col, clamp(alpha, 0.0, 1.0));
 }`;

@@ -94,22 +94,46 @@ export default function Navbar() {
     { label: "Outdoor", href: "/catalog?category=outdoor" },
   ];
 
+  // On catalog pages, animate Sakred to center on scroll and fade nav items
+  const isCatalog = location.startsWith("/catalog") && !location.startsWith("/catalog/");
+  const catalogScrolled = isCatalog && scrolled;
+
   return (
     <nav className="sticky top-0 z-50 bg-background/98 backdrop-blur-sm border-b border-border/60" style={{ position: "relative" }}>
-      <div className="container flex items-center justify-between h-14 md:h-16">
+      <div className="container h-14 md:h-16" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
 
-        {/* Wordmark */}
+        {/* Wordmark — on catalog scroll: moves to center and becomes the true header */}
         <Link href="/">
           <span
-            className="cursor-pointer select-none tracking-[0.28em] uppercase text-foreground"
-            style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: "clamp(14px, 2.5vw, 17px)" }}
+            className="cursor-pointer select-none uppercase"
+            style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontWeight: 500,
+              fontSize: "clamp(14px, 2.5vw, 17px)",
+              letterSpacing: "0.28em",
+              color: "var(--foreground)",
+              position: catalogScrolled ? "absolute" : "relative",
+              left: catalogScrolled ? "50%" : "auto",
+              top: catalogScrolled ? "50%" : "auto",
+              transform: catalogScrolled ? "translate(-50%, -50%)" : "none",
+              transition: "left 0.7s cubic-bezier(0.16,1,0.3,1), top 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1)",
+              zIndex: 2,
+              whiteSpace: "nowrap",
+            }}
           >
             Sakred
           </span>
         </Link>
 
-        {/* Desktop category nav — centered */}
-        <div className="hidden lg:flex items-center gap-7">
+        {/* Desktop category nav — fades out on catalog scroll */}
+        <div
+          className="hidden lg:flex items-center gap-7"
+          style={{
+            opacity: catalogScrolled ? 0 : 1,
+            pointerEvents: catalogScrolled ? "none" : "auto",
+            transition: "opacity 0.5s ease",
+          }}
+        >
           {navLinks.map((link) => {
             const active = location.startsWith("/catalog") && location.includes(link.href.split("=")[1]);
             return (
@@ -134,8 +158,15 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Right actions */}
-        <div className="flex items-center gap-4 md:gap-5">
+        {/* Right actions — fades out on catalog scroll */}
+        <div
+          className="flex items-center gap-4 md:gap-5"
+          style={{
+            opacity: catalogScrolled ? 0 : 1,
+            pointerEvents: catalogScrolled ? "none" : "auto",
+            transition: "opacity 0.5s ease",
+          }}
+        >
           {/* Quote cart — "CART N" style */}
           <Link href="/quote-cart">
             <span

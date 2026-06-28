@@ -31,15 +31,14 @@ export default function Home() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          background: "#1a1917",
+          background: "#F0E8DF",
         }}
       >
-        {/* Grain canvas — transparent lines composite over charcoal bg */}
+        {/* Grain canvas — cream bg with dark grain lines */}
         <WoodGrainCanvas className="absolute inset-0 w-full h-full" />
 
-        {/* Hero content — mix-blend-mode:difference makes white text invert over the grain:
-            white (#FFF) over dark charcoal zones stays white, over cream zones inverts to near-black */}
-        <div className="relative container sk-rise" style={{ paddingTop: "100px", paddingBottom: "100px", mixBlendMode: "difference" }}>
+        {/* Hero content — dark text over cream grain background */}
+        <div className="relative container sk-rise" style={{ paddingTop: "100px", paddingBottom: "100px" }}>
           <div
             className="sk-rise sk-rise-delay-1"
             style={{
@@ -47,7 +46,7 @@ export default function Home() {
               fontSize: "11px",
               letterSpacing: "0.34em",
               textTransform: "uppercase",
-              color: "#ffffff",
+              color: "var(--foreground)",
               marginBottom: "24px",
             }}
           >
@@ -61,7 +60,7 @@ export default function Home() {
               fontWeight: 300,
               fontSize: "clamp(2.8rem, 7vw, 5.5rem)",
               lineHeight: 1.06,
-              color: "#ffffff",
+              color: "var(--foreground)",
               maxWidth: "14ch",
               margin: "0 0 28px 0",
             }}
@@ -75,7 +74,7 @@ export default function Home() {
               fontFamily: "'Jost', sans-serif",
               fontSize: "15px",
               lineHeight: 1.85,
-              color: "rgba(255,255,255,0.85)",
+              color: "var(--muted-foreground)",
               maxWidth: "46ch",
               marginBottom: "44px",
             }}
@@ -90,8 +89,8 @@ export default function Home() {
                 style={{
                   display: "inline-block",
                   padding: "14px 34px",
-                  background: "#ffffff",
-                  color: "#000000",
+                  background: "var(--foreground)",
+                  color: "var(--background)",
                   fontFamily: "'Jost', sans-serif",
                   fontSize: "11px",
                   letterSpacing: "0.20em",
@@ -108,8 +107,8 @@ export default function Home() {
                 style={{
                   display: "inline-block",
                   padding: "14px 34px",
-                  border: "1px solid rgba(255,255,255,0.8)",
-                  color: "#ffffff",
+                  border: "1px solid var(--foreground)",
+                  color: "var(--foreground)",
                   fontFamily: "'Jost', sans-serif",
                   fontSize: "11px",
                   letterSpacing: "0.20em",
