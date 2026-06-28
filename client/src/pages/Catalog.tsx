@@ -339,119 +339,22 @@ export default function Catalog() {
         </h1>
       </div>
 
-      {/* Collections nav row + inline search toggle */}
-      <div style={{ borderBottom: "1px solid var(--border)", background: "var(--background)" }}>
+      {/* Mobile-only collections row — desktop collections are now in the morphing navbar */}
+      <div className="lg:hidden" style={{ borderBottom: "1px solid var(--border)", background: "var(--background)" }}>
         <div className="container" style={{ paddingTop: 0, paddingBottom: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", overflowX: "auto" }}>
-            {/* All tab */}
+          <div style={{ display: "flex", alignItems: "center", overflowX: "auto", gap: 0 }}>
             <Link href="/catalog">
-              <span
-                className="cursor-pointer transition-colors"
-                style={{
-                  display: "inline-block",
-                  fontFamily: "'Jost', sans-serif",
-                  fontSize: "11px",
-                  letterSpacing: "0.18em",
-                  textTransform: "uppercase",
-                  padding: "16px 18px 16px 0",
-                  marginRight: "4px",
-                  color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)",
-                  fontWeight: !categorySlug ? 500 : 400,
-                  borderBottom: !categorySlug ? "2px solid var(--foreground)" : "2px solid transparent",
-                  whiteSpace: "nowrap",
-                }}
-              >
+              <span style={{ display: "inline-block", fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", padding: "14px 14px 14px 0", color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)", fontWeight: !categorySlug ? 500 : 400, borderBottom: !categorySlug ? "2px solid var(--foreground)" : "2px solid transparent", whiteSpace: "nowrap" }}>
                 All
               </span>
             </Link>
             {topLevelCats.map((cat) => (
               <Link key={cat.id} href={`/catalog?category=${cat.slug}`}>
-                <span
-                  className="cursor-pointer transition-colors"
-                  style={{
-                    display: "inline-block",
-                    fontFamily: "'Jost', sans-serif",
-                    fontSize: "11px",
-                    letterSpacing: "0.18em",
-                    textTransform: "uppercase",
-                    padding: "16px 18px",
-                    color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)",
-                    fontWeight: categorySlug === cat.slug ? 500 : 400,
-                    borderBottom: categorySlug === cat.slug ? "2px solid var(--foreground)" : "2px solid transparent",
-                    whiteSpace: "nowrap",
-                  }}
-                >
+                <span style={{ display: "inline-block", fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", padding: "14px 12px", color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)", fontWeight: categorySlug === cat.slug ? 500 : 400, borderBottom: categorySlug === cat.slug ? "2px solid var(--foreground)" : "2px solid transparent", whiteSpace: "nowrap" }}>
                   {cat.name}
                 </span>
               </Link>
             ))}
-
-            {/* Spacer */}
-            <div style={{ flex: 1 }} />
-
-            {/* Search toggle icon */}
-            {!searchOpen && (
-              <button
-                onClick={() => setSearchOpen(true)}
-                className="hover:opacity-60 transition-opacity"
-                aria-label="Open search"
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  padding: "16px 0",
-                  display: "flex",
-                  alignItems: "center",
-                  color: "var(--muted-foreground)",
-                }}
-              >
-                <Search className="w-4 h-4" />
-              </button>
-            )}
-
-            {/* Inline search input — expands when open */}
-            {searchOpen && (
-              <div
-                className="relative"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "10px 0",
-                  animation: "sk-fade 0.2s ease both",
-                }}
-              >
-                <Search className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                <Input
-                  type="text"
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  autoFocus
-                  className="text-sm tracking-wide"
-                  style={{
-                    borderRadius: 0,
-                    fontFamily: "'Jost', sans-serif",
-                    fontSize: "13px",
-                    width: "200px",
-                    border: "none",
-                    borderBottom: "1px solid var(--border)",
-                    background: "transparent",
-                    outline: "none",
-                    boxShadow: "none",
-                    padding: "2px 0",
-                  }}
-                />
-                <button
-                  onClick={() => { clearSearch(); setSearchOpen(false); }}
-                  className="hover:opacity-60 transition-opacity"
-                  aria-label="Close search"
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted-foreground)", padding: 0 }}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>

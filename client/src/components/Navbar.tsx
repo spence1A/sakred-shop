@@ -1,8 +1,9 @@
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useQuoteCart } from "@/hooks/useQuoteCart";
+import { trpc } from "@/lib/trpc";
 
 function NavGrainStrip({ visible }: { visible: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -74,49 +75,167 @@ function NavGrainStrip({ visible }: { visible: boolean }) {
 
 export default function Navbar() {
   const [location] = useLocation();
+  const search = useSearch();
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { count } = useQuoteCart();
   const [scrolled, setScrolled] = useState(false);
 
+  // Fetch categories for the morphed catalog nav
+  const { data: categories } = trpc.categories.list.useQuery(undefined, {
+    staleTime: 5 * 60 * 1000,
+  });
+  const topLevelCats = categories?.filter((c: any) => !c.parentId) || [];
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > 80);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const navLinks = [
-    { label: "Living", href: "/catalog?category=living" },
-    { label: "Dining", href: "/catalog?category=dining" },
-    { label: "Bedroom", href: "/catalog?category=bedroom" },
-    { label: "Bath", href: "/catalog?category=bath" },
-    { label: "Home Office", href: "/catalog?category=home-office" },
-    { label: "Outdoor", href: "/catalog?category=outdoor" },
+    { label: "Living", href: "/catalog?category=living", slug: "living" },
+    { label: "Dining", href: "/catalog?category=dining", slug: "dining" },
+    { label: "Bedroom", href: "/catalog?category=bedroom", slug: "bedroom" },
+    { label: "Bath", href: "/catalog?category=bath", slug: "bath" },
+    { label: "Home Office", href: "/catalog?category=home-office", slug: "home-office" },
+    { label: "Outdoor", href: "/catalog?category=outdoor", slug: "outdoor" },
   ];
 
-  // On catalog pages, animate Sakred to center on scroll and fade nav items
+  // Detect catalog list page (not individual product)
   const isCatalog = location.startsWith("/catalog") && !location.startsWith("/catalog/");
   const catalogScrolled = isCatalog && scrolled;
 
-  return (
-    <nav className="sticky top-0 z-50 bg-background/98 backdrop-blur-sm border-b border-border/60" style={{ position: "relative" }}>
-      {/*
-        Layout strategy for catalog scroll animation:
-        - The inner container is position:relative with a fixed height.
-        - The wordmark is ALWAYS position:absolute so CSS can transition left/transform.
-        - When not scrolled: left=0, transform=translateY(-50%) → sits at the left edge (normal navbar position).
-        - When scrolled on catalog: left=50%, transform=translate(-50%,-50%) → centered.
-        - Nav links and right actions fade out via opacity transition.
-        - A transparent placeholder <div> on the left keeps the flex layout from collapsing.
-      */}
-      <div className="container h-14 md:h-16" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+  // Current category slug from URL
+  const params = new URLSearchParams(search);
+  const categorySlug = params.get("category") || "";
 
-        {/* Invisible placeholder to hold left-side flex space */}
-        <div style={{ visibility: "hidden", fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: "clamp(14px, 2.5vw, 17px)", letterSpacing: "0.28em", whiteSpace: "nowrap" }} aria-hidden="true">
+  // Font size: grows slightly when centered on scroll
+  const wordmarkSize = catalogScrolled
+    ? "clamp(16px, 3vw, 22px)"
+    : "clamp(14px, 2.5vw, 17px)";
+
+  return (
+    <nav
+      className="sticky top-0 z-50 bg-background/98 backdrop-blur-sm border-b border-border/60"
+      style={{ position: "relative" }}
+    >
+      <div
+        className="container h-14 md:h-16"
+        style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between" }}
+      >
+
+        {/* ── LEFT: invisible placeholder keeps flex layout stable ── */}
+        <div
+          aria-hidden="true"
+          style={{
+            visibility: "hidden",
+            fontFamily: "'Cormorant Garamond', serif",
+            fontWeight: 500,
+            fontSize: wordmarkSize,
+            letterSpacing: "0.28em",
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+          }}
+        >
           Sakred
         </div>
 
-        {/* Wordmark — always absolute, transitions left+transform for smooth slide to center */}
+        {/* ── CENTER: morphing zone ──
+            - Default: empty (nav links are centered via flex)
+            - On catalog scroll: collection tabs appear here, fading in
+        */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+
+          {/* Nav links — centered, fade OUT on catalog scroll */}
+          <div
+            className="hidden lg:flex items-center gap-7"
+            style={{
+              opacity: catalogScrolled ? 0 : 1,
+              pointerEvents: catalogScrolled ? "none" : "auto",
+              transition: "opacity 0.45s ease",
+              position: "absolute",
+            }}
+          >
+            {navLinks.map((link) => {
+              const active = location.startsWith("/catalog") && categorySlug === link.slug;
+              return (
+                <Link key={link.href} href={link.href}>
+                  <span
+                    className="cursor-pointer transition-colors"
+                    style={{
+                      fontFamily: "'Jost', sans-serif",
+                      fontSize: "11px",
+                      letterSpacing: "0.18em",
+                      textTransform: "uppercase",
+                      fontWeight: 400,
+                      color: active ? "var(--foreground)" : "var(--muted-foreground)",
+                      borderBottom: active ? "1px solid var(--foreground)" : "1px solid transparent",
+                      paddingBottom: "2px",
+                    }}
+                  >
+                    {link.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Collection tabs — fade IN on catalog scroll, replacing nav links */}
+          <div
+            className="hidden lg:flex items-center"
+            style={{
+              opacity: catalogScrolled ? 1 : 0,
+              pointerEvents: catalogScrolled ? "auto" : "none",
+              transition: "opacity 0.45s ease 0.1s",
+              position: "absolute",
+              gap: 0,
+            }}
+          >
+            <Link href="/catalog">
+              <span
+                className="cursor-pointer"
+                style={{
+                  fontFamily: "'Jost', sans-serif",
+                  fontSize: "11px",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  padding: "0 14px",
+                  color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)",
+                  fontWeight: !categorySlug ? 500 : 400,
+                  borderBottom: !categorySlug ? "2px solid var(--foreground)" : "2px solid transparent",
+                  paddingBottom: "2px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                All
+              </span>
+            </Link>
+            {topLevelCats.map((cat: any) => (
+              <Link key={cat.id} href={`/catalog?category=${cat.slug}`}>
+                <span
+                  className="cursor-pointer"
+                  style={{
+                    fontFamily: "'Jost', sans-serif",
+                    fontSize: "11px",
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    padding: "0 14px",
+                    color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)",
+                    fontWeight: categorySlug === cat.slug ? 500 : 400,
+                    borderBottom: categorySlug === cat.slug ? "2px solid var(--foreground)" : "2px solid transparent",
+                    paddingBottom: "2px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {cat.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* ── WORDMARK — always absolute, transitions left + font-size ── */}
         <Link
           href="/"
           style={{
@@ -125,7 +244,7 @@ export default function Navbar() {
             left: catalogScrolled ? "50%" : "0",
             transform: catalogScrolled ? "translate(-50%, -50%)" : "translateY(-50%)",
             transition: "left 0.75s cubic-bezier(0.16,1,0.3,1), transform 0.75s cubic-bezier(0.16,1,0.3,1)",
-            zIndex: 2,
+            zIndex: 3,
             whiteSpace: "nowrap",
             textDecoration: "none",
           }}
@@ -135,59 +254,41 @@ export default function Navbar() {
             style={{
               fontFamily: "'Cormorant Garamond', serif",
               fontWeight: 500,
-              fontSize: "clamp(14px, 2.5vw, 17px)",
+              fontSize: wordmarkSize,
               letterSpacing: "0.28em",
               color: "var(--foreground)",
               display: "block",
+              transition: "font-size 0.75s cubic-bezier(0.16,1,0.3,1)",
             }}
           >
             Sakred
           </span>
         </Link>
 
-        {/* Desktop category nav — fades out on catalog scroll */}
-        <div
-          className="hidden lg:flex items-center gap-7"
-          style={{
-            opacity: catalogScrolled ? 0 : 1,
-            pointerEvents: catalogScrolled ? "none" : "auto",
-            transition: "opacity 0.5s ease",
-          }}
-        >
-          {navLinks.map((link) => {
-            const active = location.startsWith("/catalog") && location.includes(link.href.split("=")[1]);
-            return (
-              <Link key={link.href} href={link.href}>
-                <span
-                  className="cursor-pointer transition-colors"
-                  style={{
-                    fontFamily: "'Jost', sans-serif",
-                    fontSize: "11px",
-                    letterSpacing: "0.18em",
-                    textTransform: "uppercase",
-                    fontWeight: 400,
-                    color: active ? "var(--foreground)" : "var(--muted-foreground)",
-                    borderBottom: active ? "1px solid var(--foreground)" : "1px solid transparent",
-                    paddingBottom: "2px",
-                  }}
-                >
-                  {link.label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        {/* ── RIGHT: Cart (always visible) + Admin (fades on catalog scroll) ── */}
+        <div className="flex items-center gap-4 md:gap-5" style={{ flexShrink: 0 }}>
+          {/* Admin — fades out on catalog scroll */}
+          {user?.role === "admin" && (
+            <Link href="/admin/quotes">
+              <span
+                className="hidden md:block cursor-pointer hover:opacity-60 transition-opacity"
+                style={{
+                  fontFamily: "'Jost', sans-serif",
+                  fontSize: "11px",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "var(--accent)",
+                  opacity: catalogScrolled ? 0 : 1,
+                  pointerEvents: catalogScrolled ? "none" : "auto",
+                  transition: "opacity 0.45s ease",
+                }}
+              >
+                Admin
+              </span>
+            </Link>
+          )}
 
-        {/* Right actions — fades out on catalog scroll */}
-        <div
-          className="flex items-center gap-4 md:gap-5"
-          style={{
-            opacity: catalogScrolled ? 0 : 1,
-            pointerEvents: catalogScrolled ? "none" : "auto",
-            transition: "opacity 0.5s ease",
-          }}
-        >
-          {/* Quote cart — "CART N" style */}
+          {/* Cart — always visible */}
           <Link href="/quote-cart">
             <span
               className="flex items-center gap-2 cursor-pointer hover:opacity-60 transition-opacity"
@@ -209,18 +310,6 @@ export default function Navbar() {
               </span>
             </span>
           </Link>
-
-          {/* Admin link (desktop) */}
-          {user?.role === "admin" && (
-            <Link href="/admin/quotes">
-              <span
-                className="hidden md:block cursor-pointer hover:opacity-60 transition-opacity"
-                style={{ fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--accent)" }}
-              >
-                Admin
-              </span>
-            </Link>
-          )}
 
           {/* Mobile hamburger */}
           <button
