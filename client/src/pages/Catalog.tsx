@@ -325,52 +325,7 @@ export default function Catalog() {
         <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 24px" }}>
           {/* Main content — full width, no sidebar */}
           <div className="min-w-0">
-            {/* Mobile filter bar — kept for mobile search/filter access */}
-            <div className="lg:hidden flex items-center justify-between mb-6">
-              <span
-                style={{
-                  fontFamily: "'Jost', sans-serif",
-                  fontSize: "12px",
-                  letterSpacing: "0.12em",
-                  color: "var(--muted-foreground)",
-                }}
-              >
-                {allProducts.length}{hasMore ? "+" : ""} items
-              </span>
-            </div>
-
-            {/* Active filter chips */}
-            <div className="flex flex-wrap items-center gap-2 mb-6">
-              {selectedCategory && (
-                <>
-                  <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "10px", letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--muted-foreground)" }}>Filtering:</span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", border: "1px solid var(--border)", padding: "4px 12px", fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.10em" }}>
-                    {selectedCategory.name}
-                    <Link href={debouncedSearch ? `/catalog?q=${encodeURIComponent(debouncedSearch)}` : "/catalog"}>
-                      <X className="w-3 h-3 cursor-pointer" style={{ opacity: 0.6 }} />
-                    </Link>
-                  </span>
-                </>
-              )}
-              {debouncedSearch && (
-                <>
-                  {!selectedCategory && <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "10px", letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--muted-foreground)" }}>Search:</span>}
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", border: "1px solid var(--border)", padding: "4px 12px", fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.10em" }}>
-                    &ldquo;{debouncedSearch}&rdquo;
-                    <button onClick={clearSearch} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
-                      <X className="w-3 h-3" style={{ opacity: 0.6 }} />
-                    </button>
-                  </span>
-                </>
-              )}
-            </div>
-
-            {/* Product count — desktop */}
-            {allProducts.length > 0 && (
-              <div className="hidden lg:block" style={{ fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--muted-foreground)", marginBottom: "24px" }}>
-                {allProducts.length}{hasMore ? "+" : ""} items
-              </div>
-            )}
+            {/* No filter chips or item count — removed per design */}
 
             {/* Product grid */}
             {allProducts.length === 0 && !isFetching ? (

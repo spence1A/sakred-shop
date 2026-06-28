@@ -113,7 +113,8 @@ export default function Navbar() {
   ];
 
   const isCatalog = location.startsWith("/catalog") && !location.startsWith("/catalog/");
-  const catalogScrolled = isCatalog && scrolled;
+  // On catalog: logo starts BIG, shrinks when scrolled. Tabs are ALWAYS visible on catalog.
+  const catalogScrolled = isCatalog && scrolled; // true = user has scrolled = logo is small
 
   const params = new URLSearchParams(search);
   const categorySlug = params.get("category") || "";
@@ -181,8 +182,9 @@ export default function Navbar() {
               className="cursor-pointer select-none uppercase"
               style={{
                 fontFamily: "'Cormorant Garamond', serif",
-                fontWeight: catalogScrolled ? 600 : 500,
-                fontSize: catalogScrolled ? "clamp(40px, 7vw, 64px)" : "clamp(14px, 2.5vw, 17px)",
+                // Big on catalog load (not scrolled), shrinks when user scrolls
+                fontWeight: (isCatalog && !catalogScrolled) ? 600 : 500,
+                fontSize: (isCatalog && !catalogScrolled) ? "clamp(40px, 7vw, 64px)" : "clamp(14px, 2.5vw, 17px)",
                 letterSpacing: "0.28em",
                 color: "var(--foreground)",
                 display: "block",
@@ -282,14 +284,15 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* ── ROW 2: collection tabs + search — slides in when catalog is scrolled ── */}
+        {/* ── ROW 2: collection tabs + search — always visible on catalog ── */}
         <div
           style={{
             overflow: "hidden",
-            maxHeight: catalogScrolled ? "48px" : "0",
-            opacity: catalogScrolled ? 1 : 0,
+            // Always show on catalog pages regardless of scroll state
+            maxHeight: isCatalog ? "48px" : "0",
+            opacity: isCatalog ? 1 : 0,
             transition: "max-height 0.7s cubic-bezier(0.16,1,0.3,1), opacity 0.5s ease",
-            borderTop: catalogScrolled ? "1px solid var(--border)" : "none",
+            borderTop: isCatalog ? "1px solid var(--border)" : "none",
           }}
         >
           <div
