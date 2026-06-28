@@ -1,13 +1,11 @@
 import { Link, useLocation } from "wouter";
-import { Moon, Sun, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { useTheme } from "@/contexts/ThemeContext";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useQuoteCart } from "@/hooks/useQuoteCart";
 
 export default function Navbar() {
   const [location] = useLocation();
-  const { theme, toggleTheme } = useTheme();
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { count } = useQuoteCart();
@@ -63,20 +61,6 @@ export default function Navbar() {
 
         {/* Right actions */}
         <div className="flex items-center gap-4 md:gap-5">
-          {/* Theme toggle */}
-          <button
-            onClick={toggleTheme}
-            className="p-1.5 hover:opacity-60 transition-opacity"
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            aria-label="Toggle theme"
-          >
-            {theme === "dark" ? (
-              <Sun className="w-4 h-4" />
-            ) : (
-              <Moon className="w-4 h-4" />
-            )}
-          </button>
-
           {/* Quote cart — "CART N" style */}
           <Link href="/quote-cart">
             <span

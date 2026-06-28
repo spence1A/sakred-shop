@@ -2,7 +2,6 @@ import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import WoodGrainCanvas from "@/components/WoodGrainCanvas";
 
 const HERO_IMAGE = "https://manus.space/manus-storage/sakred-hero_9bb7b584.jpg";
 
@@ -24,14 +23,34 @@ export default function Home() {
       <Navbar />
 
       {/* ── HERO ─────────────────────────────────────── */}
-      <section className="relative overflow-hidden" style={{ minHeight: "90vh", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+      <section
+        className="relative overflow-hidden"
+        style={{
+          minHeight: "92vh",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          background: "var(--background)",
+        }}
+      >
+        {/* Subtle diagonal linen texture — SVG pattern overlay */}
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none"
+          aria-hidden="true"
+          style={{ opacity: 0.18 }}
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern id="linen" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+              <line x1="0" y1="0" x2="0" y2="60" stroke="#8B7355" strokeWidth="0.5" />
+              <line x1="20" y1="0" x2="20" y2="60" stroke="#8B7355" strokeWidth="0.3" />
+              <line x1="40" y1="0" x2="40" y2="60" stroke="#8B7355" strokeWidth="0.3" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#linen)" />
+        </svg>
 
-        {/* Wood grain WebGL shader background */}
-        <div className="absolute inset-0" aria-hidden="true">
-          <WoodGrainCanvas className="absolute inset-0 w-full h-full" />
-        </div>
-
-        {/* Giant watermark letterform */}
+        {/* Giant "Sakred" watermark — same cream tone, barely visible */}
         <div
           className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
           aria-hidden="true"
@@ -40,10 +59,10 @@ export default function Home() {
             style={{
               fontFamily: "'Cormorant Garamond', serif",
               fontWeight: 300,
-              fontSize: "clamp(180px, 32vw, 420px)",
+              fontSize: "clamp(160px, 28vw, 400px)",
               lineHeight: 1,
-              color: "#ffffff",
-              opacity: 0.06,
+              color: "var(--foreground)",
+              opacity: 0.055,
               letterSpacing: "0.02em",
               userSelect: "none",
               whiteSpace: "nowrap",
@@ -54,7 +73,7 @@ export default function Home() {
         </div>
 
         {/* Hero content */}
-        <div className="relative container sk-rise" style={{ paddingTop: "80px", paddingBottom: "80px" }}>
+        <div className="relative container sk-rise" style={{ paddingTop: "100px", paddingBottom: "100px" }}>
           <div
             className="sk-rise sk-rise-delay-1"
             style={{
@@ -62,8 +81,8 @@ export default function Home() {
               fontSize: "11px",
               letterSpacing: "0.34em",
               textTransform: "uppercase",
-              color: "rgba(255,255,255,0.70)",
-              marginBottom: "20px",
+              color: "var(--accent)",
+              marginBottom: "24px",
             }}
           >
             Modern Heirlooms — Est. MMXXVI
@@ -76,8 +95,8 @@ export default function Home() {
               fontWeight: 300,
               fontSize: "clamp(2.8rem, 7vw, 5.5rem)",
               lineHeight: 1.06,
-              color: "#ffffff",
-              maxWidth: "12ch",
+              color: "var(--foreground)",
+              maxWidth: "14ch",
               margin: "0 0 28px 0",
             }}
           >
@@ -90,9 +109,9 @@ export default function Home() {
               fontFamily: "'Jost', sans-serif",
               fontSize: "15px",
               lineHeight: 1.85,
-              color: "rgba(255,255,255,0.68)",
+              color: "var(--muted-foreground)",
               maxWidth: "46ch",
-              marginBottom: "40px",
+              marginBottom: "44px",
             }}
           >
             Furniture and objects made slowly, in small numbers, from honest materials. Pieces meant to be lived with for a lifetime.
@@ -101,7 +120,7 @@ export default function Home() {
           <div className="flex flex-wrap gap-3 sk-rise sk-rise-delay-4">
             <Link href="/catalog">
               <span
-                className="cursor-pointer hover:opacity-80 transition-opacity"
+                className="cursor-pointer hover:opacity-75 transition-opacity"
                 style={{
                   display: "inline-block",
                   padding: "14px 34px",
@@ -119,12 +138,12 @@ export default function Home() {
             </Link>
             <Link href="/quote-cart">
               <span
-                className="cursor-pointer hover:opacity-80 transition-opacity"
+                className="cursor-pointer hover:opacity-75 transition-opacity"
                 style={{
                   display: "inline-block",
                   padding: "14px 34px",
-                  border: "1px solid rgba(255,255,255,0.55)",
-                  color: "#ffffff",
+                  border: "1px solid var(--foreground)",
+                  color: "var(--foreground)",
                   fontFamily: "'Jost', sans-serif",
                   fontSize: "11px",
                   letterSpacing: "0.20em",
@@ -138,8 +157,6 @@ export default function Home() {
             </Link>
           </div>
         </div>
-
-
       </section>
 
       {/* ── CATEGORIES ───────────────────────────────── */}

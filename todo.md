@@ -177,3 +177,11 @@
 - [x] Fix Callisto duplicate products in catalog (deduplicate query or DB)
 - [x] Implement bold wood-grain WebGL shader for hero background (domain-warped ring noise, espresso→walnut→brass ramp, animated specular sheen, left-third darker scrim)
 - [x] Save checkpoint v18 and deliver
+
+## Phase 19 — Correct Design System Implementation
+- [ ] Remove dark WebGL wood grain shader from hero — replace with cream background + subtle SVG linen texture
+- [ ] Apply correct warm cream palette: bg #F0E8DF, text #2B211A, accent #A8854E, muted #8B7355
+- [ ] Large faint "Sakred" serif watermark in hero (same cream tone, barely visible)
+- [ ] Navbar: cream/linen background, dark brown text, no dark mode
+- [ ] Ensure all pages use the light cream palette (not dark)
+- [ ] Save checkpoint v19 and deliver

@@ -41,7 +41,6 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider
         defaultTheme="light"
-        switchable
       >
         <TooltipProvider>
           <Toaster />
