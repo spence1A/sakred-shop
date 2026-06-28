@@ -31,9 +31,10 @@ export default function Home() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
+          background: "#1a1917",
         }}
       >
-        {/* Moving wood grain shader — full hero background */}
+        {/* Grain canvas — transparent lines composite over charcoal bg */}
         <WoodGrainCanvas className="absolute inset-0 w-full h-full" />
 
         {/* Hero content — mix-blend-mode:difference makes white text invert over the grain:

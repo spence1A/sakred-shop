@@ -1,12 +1,11 @@
 import { useEffect, useRef } from "react";
 
 /**
- * WoodGrainCanvas — cream linen + ashy charcoal grain shader
+ * WoodGrainCanvas — thin, sharp, fast-moving grain lines
  *
- * Palette: cream #F0E8DF ↔ ashy charcoal #2C2C2C
- * Slower movement (~0.003 warp speed) for an organic, breathing feel.
- * Exports a luminance texture via onLuminance callback so the hero
- * can adaptively switch text between white and dark.
+ * Palette: near-transparent cream background with dark ashy charcoal lines.
+ * The cream zones are very light (high transparency) so the page bg shows through.
+ * Lines are thin, sharp-edged, and move at a lively pace.
  */
 
 const VERT = `#version 300 es
@@ -44,7 +43,7 @@ float noise(vec2 p) {
 
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 4; i++) {
     v += a * noise(p);
     p  = p * 2.1 + vec2(3.7, 1.3);
     a *= 0.5;
@@ -52,64 +51,65 @@ float fbm(vec2 p) {
   return v;
 }
 
-// Cream linen to ashy charcoal ramp
-// t=0 → deep charcoal, t=0.5 → mid ash, t=1 → warm cream linen
-vec3 grainRamp(float t) {
-  vec3 charcoal = vec3(0.172, 0.172, 0.172); // #2C2C2C ashy black
-  vec3 ash      = vec3(0.48,  0.46,  0.44);  // mid warm grey
-  vec3 cream    = vec3(0.941, 0.910, 0.875); // #F0E8DF cream linen
-  if (t < 0.5) return mix(charcoal, ash, t * 2.0);
-  return mix(ash, cream, (t - 0.5) * 2.0);
-}
-
 void main() {
   vec2 uv = v_uv;
   float aspect = u_res.x / u_res.y;
   vec2 p = vec2(uv.x * aspect, uv.y);
 
-  // Very slow warp — organic breathing, not liquid
-  float warpTime = u_time * 0.003;
+  // Lively movement — fast enough to feel alive, not dizzying
+  float t = u_time * 0.018;
 
-  vec2 pWarp = vec2(p.x * 0.55, p.y * 2.0);
-
+  // Domain warp — two layers for organic flow
+  vec2 pWarp = vec2(p.x * 0.6, p.y * 2.2);
   vec2 warp1 = vec2(
-    fbm(pWarp * 1.1 + vec2(0.0, warpTime)),
-    fbm(pWarp * 1.1 + vec2(4.3, warpTime + 0.7))
+    fbm(pWarp * 1.3 + vec2(0.0, t)),
+    fbm(pWarp * 1.3 + vec2(5.2, t + 1.1))
   );
+  vec2 q = p + warp1 * vec2(0.45, 1.1);
 
-  vec2 q = p + vec2(warp1.x * 0.55, warp1.y * 1.3);
+  // Second warp pass for extra complexity
+  vec2 warp2 = vec2(
+    fbm(q * 1.8 + vec2(t * 0.7, 2.3)),
+    fbm(q * 1.8 + vec2(t * 0.7 + 3.1, 0.9))
+  );
+  vec2 r = q + warp2 * 0.3;
 
-  // Horizontal grain bands
-  float ringCoord = q.y * 3.2 + q.x * 0.12;
+  // Grain coordinate — tightly packed horizontal lines
+  float ringCoord = r.y * 18.0 + r.x * 0.25;
 
-  // One knot off-center
-  vec2 knotCenter = vec2(aspect * 0.68, 0.52);
-  float knotDist = length(q - knotCenter) * 2.6;
-  ringCoord += 0.55 * exp(-knotDist * knotDist * 0.9);
+  // One knot
+  vec2 knotCenter = vec2(aspect * 0.62, 0.48);
+  float knotDist = length(r - knotCenter) * 3.0;
+  ringCoord += 0.7 * exp(-knotDist * knotDist * 1.2);
 
-  float ring = sin(ringCoord * 10.0);
-  ring = sign(ring) * pow(abs(ring), 0.45);
-  float t = ring * 0.5 + 0.5;
+  // Sharp thin lines: use a narrow band of the sine wave
+  // sin oscillates -1..1; we want thin dark lines at the zero-crossings
+  float s = sin(ringCoord * 6.283185);
 
-  // Fine grain streaks
-  float streak = noise(vec2(p.x * 26.0, p.y * 3.2 + warpTime * 0.25)) * 0.07;
-  t = clamp(t + streak, 0.0, 1.0);
+  // Sharpen: raise to a high power to get thin spikes
+  // smoothstep creates a crisp edge rather than a soft gradient
+  float lineWidth = 0.18; // 0=infinitely thin, 1=fills everything
+  float line = 1.0 - smoothstep(0.0, lineWidth, abs(s));
 
-  vec3 col = grainRamp(t);
+  // Fine micro-grain noise on the lines themselves
+  float micro = noise(vec2(p.x * 60.0, p.y * 8.0 + t * 0.4)) * 0.15;
+  line = clamp(line + micro * line, 0.0, 1.0);
 
-  // Subtle specular sheen — slow sweep every ~18s
-  float sheenCycle = mod(u_time * 0.056, 1.0);
-  float sheenX = sheenCycle * (aspect + 0.4) - 0.2;
-  float sheenDist = abs(p.x - sheenX);
-  float sheen = smoothstep(0.16, 0.0, sheenDist) * 0.12;
-  sheen *= smoothstep(0.55, 0.85, t); // only on cream zones
-  col += sheen * vec3(1.0, 0.97, 0.93);
+  // Color: lines are dark charcoal, gaps are near-transparent cream
+  // Alpha: lines are opaque, cream zones are very transparent
+  vec3 lineColor = vec3(0.16, 0.15, 0.14); // dark charcoal
+  float lineAlpha = line * 0.82;            // lines: mostly opaque
+  float bgAlpha   = (1.0 - line) * 0.04;   // cream bg: nearly transparent
 
-  // Vignette
-  float vig = uv.x * (1.0 - uv.x) * uv.y * (1.0 - uv.y) * 14.0;
-  col *= 0.84 + 0.16 * vig;
+  // Composite: draw charcoal lines over a near-invisible cream wash
+  vec3 col = mix(vec3(0.941, 0.910, 0.875), lineColor, line);
+  float alpha = lineAlpha + bgAlpha;
 
-  fragColor = vec4(col, 1.0);
+  // Vignette — very subtle, just darkens edges slightly
+  float vig = uv.x * (1.0 - uv.x) * uv.y * (1.0 - uv.y) * 10.0;
+  alpha *= 0.75 + 0.25 * vig;
+
+  fragColor = vec4(col, clamp(alpha, 0.0, 1.0));
 }`;
 
 function compileShader(gl: WebGL2RenderingContext, type: number, src: string) {
@@ -133,7 +133,8 @@ export default function WoodGrainCanvas({ className = "" }: { className?: string
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
+    // Use alpha:true so transparent areas show the page background through
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: false });
     if (!gl) return;
 
     const vert = compileShader(gl, gl.VERTEX_SHADER, VERT);
@@ -150,6 +151,10 @@ export default function WoodGrainCanvas({ className = "" }: { className?: string
     }
     gl.useProgram(prog);
 
+    // Enable blending so transparent areas composite over the page bg
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
@@ -162,13 +167,14 @@ export default function WoodGrainCanvas({ className = "" }: { className?: string
 
     let raf = 0;
     let last = 0;
-    const TARGET_FPS = 30;
+    const TARGET_FPS = 40;
     const FRAME_MS = 1000 / TARGET_FPS;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio, 2);
-      const w = Math.floor(canvas!.clientWidth  * dpr * 0.5);
-      const h = Math.floor(canvas!.clientHeight * dpr * 0.5);
+      // Half-res for performance — still looks sharp for grain lines
+      const w = Math.floor(canvas!.clientWidth  * dpr * 0.6);
+      const h = Math.floor(canvas!.clientHeight * dpr * 0.6);
       if (canvas!.width !== w || canvas!.height !== h) {
         canvas!.width  = w;
         canvas!.height = h;
@@ -181,6 +187,8 @@ export default function WoodGrainCanvas({ className = "" }: { className?: string
       if (now - last < FRAME_MS) return;
       last = now;
       resize();
+      gl!.clearColor(0, 0, 0, 0);
+      gl!.clear(gl!.COLOR_BUFFER_BIT);
       gl!.useProgram(prog);
       gl!.uniform1f(uTime, prefersReduced ? 0.0 : now * 0.001);
       gl!.uniform2f(uRes, canvas!.width, canvas!.height);

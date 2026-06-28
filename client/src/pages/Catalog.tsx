@@ -144,6 +144,8 @@ export default function Catalog() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  // Scroll state for SAKRED wordmark animation
+  const [scrolled, setScrolled] = useState(false);
 
   // Sentinel ref for IntersectionObserver
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -164,6 +166,13 @@ export default function Catalog() {
   const dismissCustomOrderPopup = useCallback(() => {
     sessionStorage.setItem(CUSTOM_ORDER_SEEN_KEY, "1");
     setShowCustomOrderPopup(false);
+  }, []);
+
+  // Scroll listener for SAKRED wordmark animation
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Debounce search input (300ms)
@@ -297,38 +306,30 @@ export default function Catalog() {
 
       <Navbar />
 
-      {/* Page header with animated Sakred wordmark */}
-      <div style={{ borderBottom: "1px solid var(--border)", position: "relative", overflow: "hidden" }}>
-        {/* Giant Sakred watermark — animates from top-left (navbar position) to center */}
+      {/*
+        Sticky catalog header:
+        - Shows "Collection" label on the left
+        - SAKRED wordmark: starts at navbar logo size/position, animates to center on scroll
+        - Below: centered collections tabs + search bar
+      */}
+      <div
+        className="sticky top-0 z-40"
+        style={{
+          background: "var(--background)",
+          borderBottom: "1px solid var(--border)",
+        }}
+      >
+        {/* Top row: Collection label left + animated SAKRED center */}
         <div
-          aria-hidden="true"
+          className="container"
           style={{
-            position: "absolute",
-            inset: 0,
+            position: "relative",
+            height: "72px",
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            pointerEvents: "none",
-            userSelect: "none",
-            overflow: "hidden",
           }}
         >
-          <span
-            style={{
-              fontFamily: "'Cormorant Garamond', serif",
-              fontWeight: 700,
-              fontSize: "clamp(52px, 11vw, 130px)",
-              letterSpacing: "-0.01em",
-              color: "var(--foreground)",
-              lineHeight: 1,
-              animation: "sk-catalog-wordmark 1.1s cubic-bezier(0.16,1,0.3,1) both",
-            }}
-          >
-            SAKRED
-          </span>
-        </div>
-
-        <div className="container" style={{ paddingTop: "40px", paddingBottom: "32px", position: "relative" }}>
+          {/* Left: Collection label */}
           <div
             style={{
               fontFamily: "'Jost', sans-serif",
@@ -336,75 +337,65 @@ export default function Catalog() {
               letterSpacing: "0.28em",
               textTransform: "uppercase",
               color: "var(--accent)",
-              marginBottom: "10px",
             }}
           >
-            {selectedCategory ? "Collection" : "All Collections"}
+            {selectedCategory ? selectedCategory.name : "The Collection"}
           </div>
-          <div className="flex flex-col sm:flex-row sm:items-end gap-5">
-            <h1
+
+          {/*
+            SAKRED wordmark — same font/size as navbar logo.
+            Strategy: absolutely positioned, starts at left:0 (navbar logo x),
+            on scroll transitions to left:50% with translateX(-50%) to center it.
+            This gives a smooth CSS transition.
+          */}
+          <span
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              top: "50%",
+              // When not scrolled: left-aligned at container left edge (matches navbar logo)
+              // When scrolled: centered
+              left: scrolled ? "50%" : "0",
+              transform: scrolled ? "translate(-50%, -50%)" : "translateY(-50%)",
+              transition: "left 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1)",
+              fontFamily: "'Cormorant Garamond', serif",
+              fontWeight: 500,
+              fontSize: "clamp(14px, 2.5vw, 17px)",
+              letterSpacing: "0.28em",
+              textTransform: "uppercase",
+              color: "var(--foreground)",
+              lineHeight: 1,
+              pointerEvents: "none",
+              userSelect: "none",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Sakred
+          </span>
+        </div>
+
+        {/* Bottom row: centered collections tabs + search */}
+        <div style={{ borderTop: "1px solid var(--border)" }}>
+          <div
+            className="container"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0",
+            }}
+          >
+            {/* Collections tabs — centered */}
+            <div
               style={{
-                fontFamily: "'Cormorant Garamond', serif",
-                fontWeight: 300,
-                fontSize: "clamp(2rem, 5vw, 3.2rem)",
-                margin: 0,
-                flex: 1,
-                lineHeight: 1.1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "0",
+                overflowX: "auto",
+                flexWrap: "wrap",
               }}
             >
-              {selectedCategory ? selectedCategory.name : "The Collection"}
-            </h1>
-            {/* Search bar */}
-            <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-              <Input
-                type="text"
-                placeholder="Search by name..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-8 text-sm tracking-wide"
-                style={{ borderRadius: 0, fontFamily: "'Jost', sans-serif", fontSize: "13px" }}
-              />
-              {searchQuery && (
-                <button
-                  onClick={clearSearch}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Collections nav row — above the grid */}
-      <div style={{ borderBottom: "1px solid var(--border)", background: "var(--background)" }}>
-        <div className="container" style={{ paddingTop: "0", paddingBottom: "0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0", overflowX: "auto" }}>
-            <Link href="/catalog">
-              <span
-                className="cursor-pointer transition-colors"
-                style={{
-                  display: "inline-block",
-                  fontFamily: "'Jost', sans-serif",
-                  fontSize: "11px",
-                  letterSpacing: "0.18em",
-                  textTransform: "uppercase",
-                  padding: "16px 20px 16px 0",
-                  marginRight: "8px",
-                  color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)",
-                  fontWeight: !categorySlug ? 500 : 400,
-                  borderBottom: !categorySlug ? "2px solid var(--foreground)" : "2px solid transparent",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                All
-              </span>
-            </Link>
-            {topLevelCats.map((cat) => (
-              <Link key={cat.id} href={`/catalog?category=${cat.slug}`}>
+              <Link href="/catalog">
                 <span
                   className="cursor-pointer transition-colors"
                   style={{
@@ -413,17 +404,69 @@ export default function Catalog() {
                     fontSize: "11px",
                     letterSpacing: "0.18em",
                     textTransform: "uppercase",
-                    padding: "16px 20px",
-                    color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)",
-                    fontWeight: categorySlug === cat.slug ? 500 : 400,
-                    borderBottom: categorySlug === cat.slug ? "2px solid var(--foreground)" : "2px solid transparent",
+                    padding: "14px 18px",
+                    color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)",
+                    fontWeight: !categorySlug ? 500 : 400,
+                    borderBottom: !categorySlug ? "2px solid var(--foreground)" : "2px solid transparent",
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {cat.name}
+                  All
                 </span>
               </Link>
-            ))}
+              {topLevelCats.map((cat) => (
+                <Link key={cat.id} href={`/catalog?category=${cat.slug}`}>
+                  <span
+                    className="cursor-pointer transition-colors"
+                    style={{
+                      display: "inline-block",
+                      fontFamily: "'Jost', sans-serif",
+                      fontSize: "11px",
+                      letterSpacing: "0.18em",
+                      textTransform: "uppercase",
+                      padding: "14px 18px",
+                      color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)",
+                      fontWeight: categorySlug === cat.slug ? 500 : 400,
+                      borderBottom: categorySlug === cat.slug ? "2px solid var(--foreground)" : "2px solid transparent",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {cat.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            {/* Search bar — centered below tabs */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                padding: "10px 0 14px",
+                borderTop: "1px solid var(--border)",
+              }}
+            >
+              <div className="relative" style={{ width: "min(100%, 360px)" }}>
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <Input
+                  type="text"
+                  placeholder="Search by name..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 pr-8 text-sm tracking-wide"
+                  style={{ borderRadius: 0, fontFamily: "'Jost', sans-serif", fontSize: "13px" }}
+                />
+                {searchQuery && (
+                  <button
+                    onClick={clearSearch}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
