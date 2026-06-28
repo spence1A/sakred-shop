@@ -297,9 +297,38 @@ export default function Catalog() {
 
       <Navbar />
 
-      {/* Page header */}
-      <div style={{ borderBottom: "1px solid var(--border)" }}>
-        <div className="container" style={{ paddingTop: "40px", paddingBottom: "32px" }}>
+      {/* Page header with animated Sakred wordmark */}
+      <div style={{ borderBottom: "1px solid var(--border)", position: "relative", overflow: "hidden" }}>
+        {/* Giant Sakred watermark — animates from top-left (navbar position) to center */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            pointerEvents: "none",
+            userSelect: "none",
+            overflow: "hidden",
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontWeight: 700,
+              fontSize: "clamp(52px, 11vw, 130px)",
+              letterSpacing: "-0.01em",
+              color: "var(--foreground)",
+              lineHeight: 1,
+              animation: "sk-catalog-wordmark 1.1s cubic-bezier(0.16,1,0.3,1) both",
+            }}
+          >
+            SAKRED
+          </span>
+        </div>
+
+        <div className="container" style={{ paddingTop: "40px", paddingBottom: "32px", position: "relative" }}>
           <div
             style={{
               fontFamily: "'Jost', sans-serif",
@@ -350,69 +379,60 @@ export default function Catalog() {
         </div>
       </div>
 
-      <div className="flex-1 container" style={{ paddingTop: "40px", paddingBottom: "80px" }}>
-        <div className="flex gap-12">
-          {/* Sidebar — desktop */}
-          <aside className="hidden lg:block w-44 shrink-0">
-            <div className="sticky top-24">
-              <div
+      {/* Collections nav row — above the grid */}
+      <div style={{ borderBottom: "1px solid var(--border)", background: "var(--background)" }}>
+        <div className="container" style={{ paddingTop: "0", paddingBottom: "0" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0", overflowX: "auto" }}>
+            <Link href="/catalog">
+              <span
+                className="cursor-pointer transition-colors"
                 style={{
+                  display: "inline-block",
                   fontFamily: "'Jost', sans-serif",
-                  fontSize: "10px",
-                  letterSpacing: "0.28em",
+                  fontSize: "11px",
+                  letterSpacing: "0.18em",
                   textTransform: "uppercase",
-                  color: "var(--muted-foreground)",
-                  marginBottom: "20px",
+                  padding: "16px 20px 16px 0",
+                  marginRight: "8px",
+                  color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)",
+                  fontWeight: !categorySlug ? 500 : 400,
+                  borderBottom: !categorySlug ? "2px solid var(--foreground)" : "2px solid transparent",
+                  whiteSpace: "nowrap",
                 }}
               >
-                Collections
-              </div>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-                <li>
-                  <Link href="/catalog">
-                    <span
-                      className="block cursor-pointer transition-colors"
-                      style={{
-                        fontFamily: "'Jost', sans-serif",
-                        fontSize: "13px",
-                        padding: "9px 0",
-                        borderBottom: "1px solid var(--border)",
-                        color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)",
-                        fontWeight: !categorySlug ? 500 : 400,
-                        letterSpacing: "0.04em",
-                      }}
-                    >
-                      All Products
-                    </span>
-                  </Link>
-                </li>
-                {topLevelCats.map((cat) => (
-                  <li key={cat.id}>
-                    <Link href={`/catalog?category=${cat.slug}`}>
-                      <span
-                        className="block cursor-pointer transition-colors"
-                        style={{
-                          fontFamily: "'Jost', sans-serif",
-                          fontSize: "13px",
-                          padding: "9px 0",
-                          borderBottom: "1px solid var(--border)",
-                          color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)",
-                          fontWeight: categorySlug === cat.slug ? 500 : 400,
-                          letterSpacing: "0.04em",
-                        }}
-                      >
-                        {cat.name}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </aside>
+                All
+              </span>
+            </Link>
+            {topLevelCats.map((cat) => (
+              <Link key={cat.id} href={`/catalog?category=${cat.slug}`}>
+                <span
+                  className="cursor-pointer transition-colors"
+                  style={{
+                    display: "inline-block",
+                    fontFamily: "'Jost', sans-serif",
+                    fontSize: "11px",
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    padding: "16px 20px",
+                    color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)",
+                    fontWeight: categorySlug === cat.slug ? 500 : 400,
+                    borderBottom: categorySlug === cat.slug ? "2px solid var(--foreground)" : "2px solid transparent",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {cat.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
 
-          {/* Main content */}
-          <div className="flex-1 min-w-0">
-            {/* Mobile filter bar */}
+      <div className="flex-1 container" style={{ paddingTop: "40px", paddingBottom: "80px" }}>
+        <div>
+          {/* Main content — full width, no sidebar */}
+          <div className="min-w-0">
+            {/* Mobile filter bar — kept for mobile search/filter access */}
             <div className="lg:hidden flex items-center justify-between mb-6">
               <span
                 style={{
@@ -424,65 +444,7 @@ export default function Catalog() {
               >
                 {allProducts.length}{hasMore ? "+" : ""} items
               </span>
-              <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  border: "1px solid var(--border)",
-                  background: "transparent",
-                  cursor: "pointer",
-                  padding: "9px 16px",
-                  fontFamily: "'Jost', sans-serif",
-                  fontSize: "11px",
-                  letterSpacing: "0.18em",
-                  textTransform: "uppercase",
-                  color: "var(--foreground)",
-                }}
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                Filter
-              </button>
             </div>
-
-            {/* Mobile sidebar drawer */}
-            {sidebarOpen && (
-              <div className="lg:hidden fixed inset-0 z-50 overflow-y-auto" style={{ background: "var(--background)" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 24px 20px", borderBottom: "1px solid var(--border)" }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 300, fontSize: "24px" }}>Collections</div>
-                  <button onClick={() => setSidebarOpen(false)} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px" }}>
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-                <ul style={{ listStyle: "none", padding: "0 24px", margin: 0 }}>
-                  <li>
-                    <Link href="/catalog">
-                      <span
-                        className="block cursor-pointer"
-                        style={{ fontFamily: "'Jost', sans-serif", fontSize: "14px", padding: "18px 0", borderBottom: "1px solid var(--border)", letterSpacing: "0.06em", color: "var(--foreground)" }}
-                        onClick={() => setSidebarOpen(false)}
-                      >
-                        All Products
-                      </span>
-                    </Link>
-                  </li>
-                  {topLevelCats.map((cat) => (
-                    <li key={cat.id}>
-                      <Link href={`/catalog?category=${cat.slug}`}>
-                        <span
-                          className="block cursor-pointer"
-                          style={{ fontFamily: "'Jost', sans-serif", fontSize: "14px", padding: "18px 0", borderBottom: "1px solid var(--border)", letterSpacing: "0.06em", color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)", fontWeight: categorySlug === cat.slug ? 500 : 400 }}
-                          onClick={() => setSidebarOpen(false)}
-                        >
-                          {cat.name}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
 
             {/* Active filter chips */}
             <div className="flex flex-wrap items-center gap-2 mb-6">
@@ -534,7 +496,7 @@ export default function Catalog() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" style={{ gap: "40px 28px" }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" style={{ gap: "32px 20px" }}>
                   {allProducts.map((product) => {
                     const images = product.images ? JSON.parse(product.images) : [];
                     const thumb = images[0] || null;
@@ -545,14 +507,14 @@ export default function Catalog() {
                         onClick={saveScroll}
                       >
                         <div className="group cursor-pointer">
-                          {/* Tall 3:4 image */}
+                          {/* Square image — fills card width */}
                           <div
                             style={{
                               position: "relative",
                               overflow: "hidden",
                               background: "#FFFFFF",
-                              aspectRatio: "3 / 4",
-                              marginBottom: "16px",
+                              aspectRatio: "1 / 1",
+                              marginBottom: "14px",
                             }}
                           >
                             {thumb ? (
@@ -665,7 +627,7 @@ export default function Catalog() {
         </div>
       </div>
 
-      <Footer />
+      <Footer hideWordmark />
     </div>
   );
 }

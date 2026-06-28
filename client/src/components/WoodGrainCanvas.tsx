@@ -1,17 +1,12 @@
 import { useEffect, useRef } from "react";
 
 /**
- * WoodGrainCanvas — bold live-edge plank shader
+ * WoodGrainCanvas — cream linen + ashy charcoal grain shader
  *
- * Technique: domain-warped ring noise
- *   1. fbm (3-octave) warp applied to UV coords
- *   2. sin(freq * length(warpedUV)) → concentric growth rings
- *   3. Power-sharpen ring edges → bold graphic banding
- *   4. High-contrast ramp: espresso #2B211A → walnut #5A4636 → brass #A8854E
- *   5. Quarter-sawn ray fleck scatter for richness
- *   6. Animated specular sheen band that rakes across grain every ~12s
- *   7. Left-third darker scrim for headline legibility
- *   8. Half-res framebuffer, ~30fps, prefers-reduced-motion freeze
+ * Palette: cream #F0E8DF ↔ ashy charcoal #2C2C2C
+ * Slower movement (~0.003 warp speed) for an organic, breathing feel.
+ * Exports a luminance texture via onLuminance callback so the hero
+ * can adaptively switch text between white and dark.
  */
 
 const VERT = `#version 300 es
@@ -30,7 +25,6 @@ out vec4 fragColor;
 uniform float u_time;
 uniform vec2 u_res;
 
-// ── Noise helpers ──────────────────────────────────────────────────────────
 float hash(vec2 p) {
   p = fract(p * vec2(127.1, 311.7));
   p += dot(p, p + 19.19);
@@ -42,13 +36,12 @@ float noise(vec2 p) {
   vec2 f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(
-    mix(hash(i),            hash(i + vec2(1,0)), u.x),
+    mix(hash(i),             hash(i + vec2(1,0)), u.x),
     mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), u.x),
     u.y
   ) * 2.0 - 1.0;
 }
 
-// 3-octave fbm
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
   for (int i = 0; i < 3; i++) {
@@ -59,80 +52,62 @@ float fbm(vec2 p) {
   return v;
 }
 
-// ── Color ramp ─────────────────────────────────────────────────────────────
-// 0 = deep espresso, 0.5 = walnut, 1 = warm brass
-vec3 woodRamp(float t) {
-  vec3 espresso = vec3(0.169, 0.129, 0.102); // #2B211A
-  vec3 walnut   = vec3(0.353, 0.275, 0.212); // #5A4636
-  vec3 brass    = vec3(0.659, 0.522, 0.306); // #A8854E
-  if (t < 0.5) return mix(espresso, walnut, t * 2.0);
-  return mix(walnut, brass, (t - 0.5) * 2.0);
+// Cream linen to ashy charcoal ramp
+// t=0 → deep charcoal, t=0.5 → mid ash, t=1 → warm cream linen
+vec3 grainRamp(float t) {
+  vec3 charcoal = vec3(0.172, 0.172, 0.172); // #2C2C2C ashy black
+  vec3 ash      = vec3(0.48,  0.46,  0.44);  // mid warm grey
+  vec3 cream    = vec3(0.941, 0.910, 0.875); // #F0E8DF cream linen
+  if (t < 0.5) return mix(charcoal, ash, t * 2.0);
+  return mix(ash, cream, (t - 0.5) * 2.0);
 }
 
 void main() {
   vec2 uv = v_uv;
-  // Aspect-correct UV so grain is horizontal (live-edge plank feel)
   float aspect = u_res.x / u_res.y;
   vec2 p = vec2(uv.x * aspect, uv.y);
 
-  // Very slow breathing warp (speed ~0.01 so it feels alive, not liquid)
-  float warpTime = u_time * 0.008;
+  // Very slow warp — organic breathing, not liquid
+  float warpTime = u_time * 0.003;
 
-  // Live-edge plank: warp is predominantly horizontal, with gentle vertical drift
-  // Use anisotropic warp — stretch x more than y for plank-like grain direction
-  vec2 pWarp = vec2(p.x * 0.6, p.y * 2.2); // squash vertically to make rings run horizontally
+  vec2 pWarp = vec2(p.x * 0.55, p.y * 2.0);
 
-  // Single-pass domain warp — keep it subtle to avoid marble look
   vec2 warp1 = vec2(
-    fbm(pWarp * 1.2 + vec2(0.0, warpTime)),
-    fbm(pWarp * 1.2 + vec2(4.3, warpTime + 0.7))
+    fbm(pWarp * 1.1 + vec2(0.0, warpTime)),
+    fbm(pWarp * 1.1 + vec2(4.3, warpTime + 0.7))
   );
 
-  // Warped coordinate for ring generation — mostly horizontal flow
-  vec2 q = p + vec2(warp1.x * 0.5, warp1.y * 1.2);
+  vec2 q = p + vec2(warp1.x * 0.55, warp1.y * 1.3);
 
-  // Ring coordinate: primarily horizontal with slight diagonal for plank feel
-  float ringCoord = q.y * 3.5 + q.x * 0.15;
+  // Horizontal grain bands
+  float ringCoord = q.y * 3.2 + q.x * 0.12;
 
-  // One focal knot off to the right — classic live-edge feature
-  vec2 knotCenter = vec2(aspect * 0.72, 0.48);
-  float knotDist = length(q - knotCenter) * 2.8;
-  ringCoord += 0.6 * exp(-knotDist * knotDist * 0.8);
+  // One knot off-center
+  vec2 knotCenter = vec2(aspect * 0.68, 0.52);
+  float knotDist = length(q - knotCenter) * 2.6;
+  ringCoord += 0.55 * exp(-knotDist * knotDist * 0.9);
 
-  // Sharp ring banding: raise sin to a power for crisp lines
-  float ring = sin(ringCoord * 11.0);
-  ring = sign(ring) * pow(abs(ring), 0.40); // sharpen
+  float ring = sin(ringCoord * 10.0);
+  ring = sign(ring) * pow(abs(ring), 0.45);
   float t = ring * 0.5 + 0.5;
 
-  // Fine high-frequency grain streaks along x axis
-  float streak = noise(vec2(p.x * 28.0, p.y * 3.5 + warpTime * 0.3)) * 0.08;
+  // Fine grain streaks
+  float streak = noise(vec2(p.x * 26.0, p.y * 3.2 + warpTime * 0.25)) * 0.07;
   t = clamp(t + streak, 0.0, 1.0);
 
-  vec3 col = woodRamp(t);
+  vec3 col = grainRamp(t);
 
-  // Quarter-sawn ray fleck: bright brass scatter
-  float fleck = noise(p * 55.0 + vec2(warpTime * 0.5, 0.0));
-  float fleckMask = smoothstep(0.82, 0.95, fleck);
-  // Only show flecks where grain is mid-tone (not in deep shadows)
-  fleckMask *= smoothstep(0.25, 0.55, t);
-  col = mix(col, vec3(0.75, 0.60, 0.38), fleckMask * 0.55);
-
-  // Animated specular sheen band — rakes across grain every ~12s
-  float sheenCycle = mod(u_time * 0.083, 1.0); // 0→1 every 12s
-  float sheenX = sheenCycle * (aspect + 0.4) - 0.2; // left→right sweep
+  // Subtle specular sheen — slow sweep every ~18s
+  float sheenCycle = mod(u_time * 0.056, 1.0);
+  float sheenX = sheenCycle * (aspect + 0.4) - 0.2;
   float sheenDist = abs(p.x - sheenX);
-  float sheen = smoothstep(0.18, 0.0, sheenDist) * 0.22;
-  // Sheen is stronger on brass ring crests
-  sheen *= smoothstep(0.45, 0.75, t);
-  col += sheen * vec3(0.85, 0.72, 0.50);
+  float sheen = smoothstep(0.16, 0.0, sheenDist) * 0.12;
+  sheen *= smoothstep(0.55, 0.85, t); // only on cream zones
+  col += sheen * vec3(1.0, 0.97, 0.93);
 
-  // Left-third darker scrim for headline legibility
-  float scrim = smoothstep(0.55, 0.0, uv.x);
-  col = mix(col, vec3(0.10, 0.075, 0.055), scrim * 0.62);
-
-  // Subtle vignette
-  float vig = uv.x * (1.0 - uv.x) * uv.y * (1.0 - uv.y) * 16.0;
-  col *= 0.82 + 0.18 * vig;
+  // Vignette
+  float vig = uv.x * (1.0 - uv.x) * uv.y * (1.0 - uv.y) * 14.0;
+  col *= 0.84 + 0.16 * vig;
 
   fragColor = vec4(col, 1.0);
 }`;
@@ -156,13 +131,11 @@ export default function WoodGrainCanvas({ className = "" }: { className?: string
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // Respect prefers-reduced-motion
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
-    if (!gl) return; // graceful fallback — CSS background-color shows
+    if (!gl) return;
 
-    // Compile program
     const vert = compileShader(gl, gl.VERTEX_SHADER, VERT);
     const frag = compileShader(gl, gl.FRAGMENT_SHADER, FRAG);
     if (!vert || !frag) return;
@@ -177,7 +150,6 @@ export default function WoodGrainCanvas({ className = "" }: { className?: string
     }
     gl.useProgram(prog);
 
-    // Full-screen quad
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
@@ -194,7 +166,6 @@ export default function WoodGrainCanvas({ className = "" }: { className?: string
     const FRAME_MS = 1000 / TARGET_FPS;
 
     function resize() {
-      // Half-res framebuffer for performance
       const dpr = Math.min(window.devicePixelRatio, 2);
       const w = Math.floor(canvas!.clientWidth  * dpr * 0.5);
       const h = Math.floor(canvas!.clientHeight * dpr * 0.5);

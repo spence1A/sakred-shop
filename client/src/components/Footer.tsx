@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 
-export default function Footer() {
+export default function Footer({ hideWordmark = false }: { hideWordmark?: boolean }) {
   const categories = [
     { label: "Living", href: "/catalog?category=living" },
     { label: "Dining", href: "/catalog?category=dining" },
@@ -160,33 +160,35 @@ export default function Footer() {
       </div>
 
       {/* Giant footer wordmark — heavy, dark, full-width */}
-      <div
-        aria-hidden="true"
-        style={{
-          width: "100%",
-          overflow: "hidden",
-          lineHeight: 0.85,
-          userSelect: "none",
-          pointerEvents: "none",
-        }}
-      >
-        <span
+      {!hideWordmark && (
+        <div
+          aria-hidden="true"
           style={{
-            display: "block",
-            fontFamily: "'Cormorant Garamond', serif",
-            fontWeight: 700,
-            fontSize: "clamp(80px, 18vw, 220px)",
-            letterSpacing: "-0.01em",
-            color: "var(--foreground)",
-            opacity: 0.88,
-            textAlign: "center",
-            lineHeight: 0.9,
-            paddingBottom: "0.05em",
+            width: "100%",
+            overflow: "hidden",
+            lineHeight: 0.85,
+            userSelect: "none",
+            pointerEvents: "none",
           }}
         >
-          SAKRED
-        </span>
-      </div>
+          <span
+            style={{
+              display: "block",
+              fontFamily: "'Cormorant Garamond', serif",
+              fontWeight: 700,
+              fontSize: "clamp(80px, 18vw, 220px)",
+              letterSpacing: "-0.01em",
+              color: "var(--foreground)",
+              opacity: 0.88,
+              textAlign: "center",
+              lineHeight: 0.9,
+              paddingBottom: "0.05em",
+            }}
+          >
+            SAKRED
+          </span>
+        </div>
+      )}
     </footer>
   );
 }

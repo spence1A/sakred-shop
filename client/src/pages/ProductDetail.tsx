@@ -340,7 +340,8 @@ export default function ProductDetail() {
           <div>
             {/* Main image — clickable to open lightbox */}
             <div
-              className="relative bg-card border border-border overflow-hidden mb-3 aspect-[4/5] group cursor-zoom-in"
+              className="relative overflow-hidden mb-3 aspect-[4/5] group cursor-zoom-in"
+              style={{ background: "#FFFFFF" }}
               onClick={() => images[selectedImageIndex] && setLightboxOpen(true)}
             >
               {images[selectedImageIndex] ? (
@@ -348,7 +349,7 @@ export default function ProductDetail() {
                   <img
                     src={images[selectedImageIndex]}
                     alt={product.name}
-                    className="w-full h-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.02]"
+                    className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
                     onLoad={(e) => {
                       const img = e.target as HTMLImageElement;
                       if (img.naturalWidth === 0) {

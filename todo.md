@@ -195,3 +195,14 @@
 - [x] Animated film grain overlay — WebGL2 shader, screen blend, ~20fps, fixed position over entire site
 - [x] Sticky navbar thin animated grain strip — 3px wood grain canvas, fades in when scrolled > 60px
 - [x] Save checkpoint v20 and deliver
+
+## Phase 21 — Shader Retheme + Catalog Layout
+- [x] Retheme WoodGrainCanvas: cream linen (#F0E8DF) ↔ ashy charcoal (#2C2C2C), slower movement (0.003 warp speed)
+- [x] Hero text uses mix-blend-mode:difference with white text — auto-inverts over cream zones
+- [x] Product detail image container: white bg, no border, no padding, matches catalog cards
+- [x] Catalog: Collections nav row above the grid (horizontal tabs with underline indicator)
+- [x] Catalog: Remove left sidebar, full-width grid (4 cols on xl, 3 on lg, 2 on sm)
+- [x] Catalog: Square 1:1 aspect ratio cards so images fill more width
+- [x] Catalog: Animated SAKRED wordmark in page header (slides from navbar-left to center)
+- [x] Catalog: Footer wordmark hidden (hideWordmark prop)
+- [x] Save checkpoint v21 and deliver

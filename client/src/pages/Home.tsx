@@ -36,8 +36,9 @@ export default function Home() {
         {/* Moving wood grain shader — full hero background */}
         <WoodGrainCanvas className="absolute inset-0 w-full h-full" />
 
-        {/* Hero content */}
-        <div className="relative container sk-rise" style={{ paddingTop: "100px", paddingBottom: "100px" }}>
+        {/* Hero content — mix-blend-mode:difference makes white text invert over the grain:
+            white (#FFF) over dark charcoal zones stays white, over cream zones inverts to near-black */}
+        <div className="relative container sk-rise" style={{ paddingTop: "100px", paddingBottom: "100px", mixBlendMode: "difference" }}>
           <div
             className="sk-rise sk-rise-delay-1"
             style={{
@@ -45,7 +46,7 @@ export default function Home() {
               fontSize: "11px",
               letterSpacing: "0.34em",
               textTransform: "uppercase",
-              color: "#A8854E",
+              color: "#ffffff",
               marginBottom: "24px",
             }}
           >
@@ -59,7 +60,7 @@ export default function Home() {
               fontWeight: 300,
               fontSize: "clamp(2.8rem, 7vw, 5.5rem)",
               lineHeight: 1.06,
-              color: "#F0E8DF",
+              color: "#ffffff",
               maxWidth: "14ch",
               margin: "0 0 28px 0",
             }}
@@ -73,7 +74,7 @@ export default function Home() {
               fontFamily: "'Jost', sans-serif",
               fontSize: "15px",
               lineHeight: 1.85,
-              color: "rgba(240,232,223,0.72)",
+              color: "rgba(255,255,255,0.85)",
               maxWidth: "46ch",
               marginBottom: "44px",
             }}
@@ -88,8 +89,8 @@ export default function Home() {
                 style={{
                   display: "inline-block",
                   padding: "14px 34px",
-                  background: "#F0E8DF",
-                  color: "#2B211A",
+                  background: "#ffffff",
+                  color: "#000000",
                   fontFamily: "'Jost', sans-serif",
                   fontSize: "11px",
                   letterSpacing: "0.20em",
@@ -106,8 +107,8 @@ export default function Home() {
                 style={{
                   display: "inline-block",
                   padding: "14px 34px",
-                  border: "1px solid rgba(240,232,223,0.7)",
-                  color: "#F0E8DF",
+                  border: "1px solid rgba(255,255,255,0.8)",
+                  color: "#ffffff",
                   fontFamily: "'Jost', sans-serif",
                   fontSize: "11px",
                   letterSpacing: "0.20em",

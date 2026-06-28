@@ -251,3 +251,18 @@
 .sk-rise-delay-2 { animation-delay: 0.30s; }
 .sk-rise-delay-3 { animation-delay: 0.45s; }
 .sk-rise-delay-4 { animation-delay: 0.60s; }
+
+/* ── Catalog page: Sakred wordmark animates from navbar-left to center ── */
+@keyframes sk-catalog-wordmark {
+  from {
+    opacity: 0;
+    transform: translateX(-42%) translateY(-30%) scale(0.35);
+  }
+  60% {
+    opacity: 0.06;
+  }
+  to {
+    opacity: 0.06;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+}
