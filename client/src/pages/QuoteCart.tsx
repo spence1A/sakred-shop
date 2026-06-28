@@ -79,7 +79,7 @@ export default function QuoteCart() {
       <div className="border-b border-border">
         <div className="container py-10">
           <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-2">Quote Request</p>
-          <h1 className="text-3xl md:text-4xl font-bold">Your Quote Cart</h1>
+          <h1 className="font-serif font-light" style={{fontSize:'clamp(2rem,4vw,3rem)'}}>Your Quote Cart</h1>
         </div>
       </div>
 
@@ -89,7 +89,7 @@ export default function QuoteCart() {
             <div className="flex justify-center mb-6 text-muted-foreground/20">
               <DiamondMark className="w-12 h-12" />
             </div>
-            <h2 className="text-2xl font-bold mb-4">Your cart is empty</h2>
+            <h2 className="font-serif font-light text-3xl mb-4">Your cart is empty</h2>
             <p className="text-muted-foreground mb-8 max-w-sm mx-auto">
               Browse our catalog and add items to your quote request.
             </p>
@@ -104,14 +104,14 @@ export default function QuoteCart() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             {/* Items list */}
             <div className="lg:col-span-2 space-y-4">
-              <p className="text-xs tracking-widest uppercase text-muted-foreground mb-6">
+              <p className="label-xs text-muted-foreground mb-6">
                 {items.length} item{items.length !== 1 ? "s" : ""} in your quote
               </p>
 
               {items.map((item) => (
                 <div
                   key={item.productId}
-                  className="bg-card border border-border rounded-lg overflow-hidden flex gap-0"
+                  className="bg-card border border-border overflow-hidden flex gap-0"
                 >
                   {/* Product image — large, premium */}
                   <div className="w-36 h-36 sm:w-44 sm:h-44 shrink-0 bg-muted/30 overflow-hidden">
@@ -145,7 +145,7 @@ export default function QuoteCart() {
 
                     <div className="flex flex-col items-end gap-3 shrink-0">
                       {/* Quantity stepper */}
-                      <div className="flex items-center border border-border rounded-lg overflow-hidden">
+                      <div className="flex items-center border border-border overflow-hidden">
                         <button
                           onClick={() => updateQuantity(item.productId, item.quantity - 1)}
                           className="px-3 py-2 hover:bg-background transition-colors"

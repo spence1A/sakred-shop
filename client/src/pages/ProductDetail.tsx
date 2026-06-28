@@ -335,12 +335,12 @@ export default function ProductDetail() {
           </span>
         </Link>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
           {/* ── Images ── */}
           <div>
             {/* Main image — clickable to open lightbox */}
             <div
-              className="relative bg-card rounded-lg border border-border overflow-hidden mb-4 aspect-square group cursor-zoom-in"
+              className="relative bg-card border border-border overflow-hidden mb-3 aspect-[4/5] group cursor-zoom-in"
               onClick={() => images[selectedImageIndex] && setLightboxOpen(true)}
             >
               {images[selectedImageIndex] ? (
@@ -375,15 +375,15 @@ export default function ProductDetail() {
 
             {/* Thumbnail strip */}
             {images.length > 1 && (
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-5 gap-1.5">
                 {images.map((img: string, idx: number) => (
                   <button
                     key={idx}
                     onClick={() => setSelectedImageIndex(idx)}
-                    className={`aspect-square rounded-md border-2 overflow-hidden transition-all ${
+                    className={`aspect-square overflow-hidden border-2 transition-all ${
                       selectedImageIndex === idx
                         ? "border-foreground"
-                        : "border-border hover:border-foreground/40"
+                        : "border-transparent hover:border-foreground/30"
                     }`}
                   >
                     <img
@@ -405,7 +405,7 @@ export default function ProductDetail() {
               Sakred Collection
             </p>
 
-            <h1 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">{product.name}</h1>
+            <h1 className="font-serif font-light mb-4 leading-[1.05]" style={{fontSize:'clamp(1.8rem,3.5vw,2.8rem)'}}>{product.name}</h1>
 
             {/* Price */}
             {product.price ? (
@@ -424,7 +424,7 @@ export default function ProductDetail() {
               </div>
             )}
 
-            <div className="border-t border-border mb-6" />
+            <div className="border-t border-border/60 mb-6" />
 
             {/* ── Short Description ── */}
             {shortDescLines.length > 0 && (

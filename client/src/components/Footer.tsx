@@ -1,5 +1,4 @@
 import { Link } from "wouter";
-import { ArrowRight } from "lucide-react";
 
 export default function Footer() {
   const categories = [
@@ -11,26 +10,77 @@ export default function Footer() {
     { label: "Outdoor", href: "/catalog?category=outdoor" },
   ];
 
+  const labelStyle: React.CSSProperties = {
+    fontFamily: "'Jost', sans-serif",
+    fontSize: "10px",
+    letterSpacing: "0.26em",
+    textTransform: "uppercase" as const,
+    fontWeight: 400,
+    color: "var(--muted-foreground)",
+    marginBottom: "18px",
+    display: "block",
+  };
+
+  const linkStyle: React.CSSProperties = {
+    fontFamily: "'Jost', sans-serif",
+    fontSize: "13px",
+    letterSpacing: "0.06em",
+    color: "var(--muted-foreground)",
+    display: "block",
+    paddingBottom: "8px",
+    transition: "color 0.15s",
+  };
+
   return (
-    <footer className="border-t border-border bg-card/30 mt-auto">
-      <div className="container py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
-          {/* Brand */}
+    <footer
+      style={{
+        borderTop: "1px solid var(--border)",
+        background: "var(--background)",
+        marginTop: "auto",
+      }}
+    >
+      <div className="container" style={{ paddingTop: "72px", paddingBottom: "48px" }}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-14">
+
+          {/* Brand column */}
           <div>
-            <h4 className="text-xl tracking-[0.25em] uppercase font-bold mb-4">Sakred</h4>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Luxury furniture sourcing and quote management. Curated with precision, delivered with care.
+            <div
+              style={{
+                fontFamily: "'Cormorant Garamond', serif",
+                fontWeight: 400,
+                fontSize: "28px",
+                letterSpacing: "0.22em",
+                textTransform: "uppercase",
+                color: "var(--foreground)",
+                marginBottom: "16px",
+              }}
+            >
+              Sakred
+            </div>
+            <p
+              style={{
+                fontFamily: "'Jost', sans-serif",
+                fontSize: "13px",
+                lineHeight: "1.85",
+                color: "var(--muted-foreground)",
+                maxWidth: "28ch",
+              }}
+            >
+              Furniture and objects made slowly, in small numbers, from honest materials. Pieces meant to be lived with for a lifetime.
             </p>
           </div>
 
-          {/* Collections */}
+          {/* Collections column */}
           <div>
-            <h5 className="text-xs tracking-widest uppercase text-muted-foreground mb-4">Collections</h5>
-            <ul className="space-y-2">
+            <span style={labelStyle}>Collections</span>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {categories.map((cat) => (
                 <li key={cat.href}>
                   <Link href={cat.href}>
-                    <span className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <span
+                      className="hover:text-foreground transition-colors cursor-pointer"
+                      style={linkStyle}
+                    >
                       {cat.label}
                     </span>
                   </Link>
@@ -39,27 +89,70 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Quote */}
+          {/* Request column */}
           <div>
-            <h5 className="text-xs tracking-widest uppercase text-muted-foreground mb-4">Request a Quote</h5>
-            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              Browse our catalog, add items to your quote cart, and submit your request. We'll be in touch.
+            <span style={labelStyle}>Request a Quote</span>
+            <p
+              style={{
+                fontFamily: "'Jost', sans-serif",
+                fontSize: "13px",
+                lineHeight: "1.85",
+                color: "var(--muted-foreground)",
+                marginBottom: "20px",
+                maxWidth: "28ch",
+              }}
+            >
+              Browse the collection, add pieces to your quote cart, and submit your request. We'll be in touch with pricing and availability.
             </p>
             <Link href="/catalog">
-              <span className="text-sm text-foreground border-b border-foreground/30 hover:border-foreground transition-colors cursor-pointer pb-0.5">
-                Browse Catalog
-                <ArrowRight className="inline-block ml-1 w-3 h-3" />
+              <span
+                className="cursor-pointer hover:opacity-70 transition-opacity"
+                style={{
+                  fontFamily: "'Jost', sans-serif",
+                  fontSize: "11px",
+                  letterSpacing: "0.20em",
+                  textTransform: "uppercase",
+                  color: "var(--foreground)",
+                  borderBottom: "1px solid var(--foreground)",
+                  paddingBottom: "3px",
+                }}
+              >
+                Browse Collection
               </span>
             </Link>
           </div>
         </div>
 
-        <div className="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-muted-foreground tracking-wide">
+        {/* Bottom bar */}
+        <div
+          style={{
+            borderTop: "1px solid var(--border)",
+            paddingTop: "24px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+          }}
+          className="md:flex-row md:justify-between md:items-center"
+        >
+          <p
+            style={{
+              fontFamily: "'Jost', sans-serif",
+              fontSize: "11px",
+              letterSpacing: "0.12em",
+              color: "var(--muted-foreground)",
+            }}
+          >
             &copy; {new Date().getFullYear()} Sakred. All rights reserved.
           </p>
-          <p className="text-xs text-muted-foreground tracking-wide">
-            Premium Furniture Sourcing
+          <p
+            style={{
+              fontFamily: "'Jost', sans-serif",
+              fontSize: "11px",
+              letterSpacing: "0.12em",
+              color: "var(--muted-foreground)",
+            }}
+          >
+            Modern Heirlooms — Est. MMXXVI
           </p>
         </div>
       </div>

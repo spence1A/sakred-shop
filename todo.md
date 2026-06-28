@@ -158,3 +158,14 @@
 - [x] Use sessionStorage flag so it shows only once per browser session regardless of how many catalog pages they visit
 - [x] Mobile-friendly bottom sheet, desktop centered dialog
 - [x] Save checkpoint v16 and deliver
+
+## Phase 17 — Design System Reskin (Warm Parchment / Cormorant Garamond)
+- [ ] index.css: switch to warm parchment palette, add Cormorant Garamond + Jost fonts, sharp button radius
+- [ ] Navbar.tsx: parchment bg, "CART" text label + circular badge, Jost nav links
+- [ ] Home.tsx: giant watermark letterform, Cormorant Garamond hero H1, sharp CTAs, tall product images
+- [ ] Catalog.tsx: collection header with watermark, tall product cards (3:4 ratio), warm gold eyebrow
+- [ ] ProductDetail.tsx: tall main image (4:5 ratio), Cormorant Garamond product name, breadcrumb style
+- [ ] QuoteCart.tsx: parchment palette, minimal form fields, sharp submit button
+- [ ] Footer.tsx: Cormorant Garamond brand name, Jost links
+- [ ] Verify no TypeScript errors, verify mobile layout
+- [ ] Save checkpoint v17 and deliver

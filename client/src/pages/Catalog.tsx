@@ -10,89 +10,104 @@ import Footer from "@/components/Footer";
 const CUSTOM_ORDER_SEEN_KEY = "sakred-custom-order-seen";
 
 function CustomOrderPopup({ onClose }: { onClose: () => void }) {
-  // Lock body scroll while open
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = ""; };
   }, []);
 
+  const rowStyle: React.CSSProperties = {
+    display: "flex",
+    gap: "16px",
+    paddingBottom: "20px",
+    borderBottom: "1px solid var(--border)",
+    marginBottom: "20px",
+  };
+  const iconStyle: React.CSSProperties = {
+    width: "28px",
+    height: "28px",
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: "var(--accent)",
+    marginTop: "2px",
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm px-0 sm:px-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
+      style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
       onClick={onClose}
     >
-      {/* Sheet / Dialog */}
       <div
-        className="relative w-full sm:max-w-lg bg-card text-card-foreground rounded-t-2xl sm:rounded-2xl shadow-2xl border border-border overflow-hidden"
+        className="relative w-full sm:max-w-md overflow-hidden"
+        style={{ background: "var(--background)", border: "1px solid var(--border)", borderRadius: "0" }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-              <Hammer className="w-4 h-4 text-primary" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold tracking-tight">Everything is Custom Built</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">Here's what that means for your order</p>
-            </div>
+        <div style={{ padding: "28px 28px 20px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <div style={{ fontFamily: "'Jost', sans-serif", fontSize: "10px", letterSpacing: "0.28em", textTransform: "uppercase", color: "var(--accent)", marginBottom: "8px" }}>Custom Order</div>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 300, fontSize: "26px", margin: 0, lineHeight: 1.15 }}>Every piece is made for you</h2>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-muted transition-colors text-muted-foreground hover:text-foreground shrink-0 mt-0.5"
-            aria-label="Close"
-          >
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", color: "var(--muted-foreground)", lineHeight: 1 }} aria-label="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="px-6 py-5 space-y-4">
-          <div className="flex gap-3">
-            <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0 mt-0.5">
-              <Palette className="w-3.5 h-3.5 text-amber-500" />
-            </div>
+        <div style={{ padding: "24px 28px" }}>
+          <div style={rowStyle}>
+            <div style={iconStyle}><Palette className="w-4 h-4" /></div>
             <div>
-              <p className="text-sm font-semibold mb-0.5">Choose Your Materials</p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Every piece is made to order. When you request a quote, we'll present you with the full palette of available wood species, fabric options, leather grades, stone finishes, and hardware — complete with swatches — so you can customize to match your space perfectly.
+              <p style={{ fontFamily: "'Jost', sans-serif", fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "6px", fontWeight: 500 }}>Choose Your Materials</p>
+              <p style={{ fontFamily: "'Jost', sans-serif", fontSize: "13px", lineHeight: 1.8, color: "var(--muted-foreground)", margin: 0 }}>
+                Every piece is made to order. When you request a quote, we'll present the full palette — wood species, fabrics, leather grades, stone finishes, and hardware — with swatches.
               </p>
             </div>
           </div>
 
-          <div className="flex gap-3">
-            <div className="w-7 h-7 rounded-full bg-blue-500/10 flex items-center justify-center shrink-0 mt-0.5">
-              <Clock className="w-3.5 h-3.5 text-blue-500" />
-            </div>
+          <div style={rowStyle}>
+            <div style={iconStyle}><Clock className="w-4 h-4" /></div>
             <div>
-              <p className="text-sm font-semibold mb-0.5">45+ Day Lead Times</p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Because each piece is handcrafted overseas and shipped directly to you, plan for 45 days or more from order confirmation to delivery. Your quote will include an estimated timeline and full shipping cost.
+              <p style={{ fontFamily: "'Jost', sans-serif", fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "6px", fontWeight: 500 }}>45+ Day Lead Times</p>
+              <p style={{ fontFamily: "'Jost', sans-serif", fontSize: "13px", lineHeight: 1.8, color: "var(--muted-foreground)", margin: 0 }}>
+                Each piece is handcrafted overseas and shipped directly to you. Plan for 45 days or more. Your quote will include an estimated timeline and full shipping cost.
               </p>
             </div>
           </div>
 
-          <div className="flex gap-3">
-            <div className="w-7 h-7 rounded-full bg-green-500/10 flex items-center justify-center shrink-0 mt-0.5">
-              <Ruler className="w-3.5 h-3.5 text-green-500" />
-            </div>
+          <div style={{ display: "flex", gap: "16px" }}>
+            <div style={iconStyle}><Ruler className="w-4 h-4" /></div>
             <div>
-              <p className="text-sm font-semibold mb-0.5">Alternate Dimensions Available</p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Many pieces can be produced in custom sizes to fit your exact space. Alternate dimensions are available and will be reflected as an adjusted price in your quote.
+              <p style={{ fontFamily: "'Jost', sans-serif", fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "6px", fontWeight: 500 }}>Alternate Dimensions</p>
+              <p style={{ fontFamily: "'Jost', sans-serif", fontSize: "13px", lineHeight: 1.8, color: "var(--muted-foreground)", margin: 0 }}>
+                Many pieces can be produced in custom sizes. Alternate dimensions are available and will be reflected as an adjusted price in your quote.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="px-6 pb-6 pt-2">
-          <Button
-            className="w-full tracking-widest uppercase text-xs"
+        {/* CTA */}
+        <div style={{ padding: "0 28px 28px" }}>
+          <button
             onClick={onClose}
+            style={{
+              width: "100%",
+              padding: "14px",
+              background: "var(--foreground)",
+              color: "var(--background)",
+              border: "none",
+              cursor: "pointer",
+              fontFamily: "'Jost', sans-serif",
+              fontSize: "11px",
+              letterSpacing: "0.22em",
+              textTransform: "uppercase",
+              fontWeight: 400,
+            }}
           >
-            Got It — Browse the Catalog
-          </Button>
+            Got It — Browse the Collection
+          </button>
         </div>
       </div>
     </div>
@@ -275,8 +290,7 @@ export default function Catalog() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
-      {/* Custom order info popup — shown once per session */}
+    <div className="min-h-screen flex flex-col" style={{ background: "var(--background)", color: "var(--foreground)" }}>
       {showCustomOrderPopup && (
         <CustomOrderPopup onClose={dismissCustomOrderPopup} />
       )}
@@ -284,24 +298,43 @@ export default function Catalog() {
       <Navbar />
 
       {/* Page header */}
-      <div className="border-b border-border">
-        <div className="container py-10">
-          <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-2">
+      <div style={{ borderBottom: "1px solid var(--border)" }}>
+        <div className="container" style={{ paddingTop: "40px", paddingBottom: "32px" }}>
+          <div
+            style={{
+              fontFamily: "'Jost', sans-serif",
+              fontSize: "10px",
+              letterSpacing: "0.28em",
+              textTransform: "uppercase",
+              color: "var(--accent)",
+              marginBottom: "10px",
+            }}
+          >
             {selectedCategory ? "Collection" : "All Collections"}
-          </p>
-          <div className="flex flex-col sm:flex-row sm:items-end gap-6">
-            <h1 className="text-3xl md:text-4xl font-bold flex-1">
-              {selectedCategory ? selectedCategory.name : "Catalog"}
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-end gap-5">
+            <h1
+              style={{
+                fontFamily: "'Cormorant Garamond', serif",
+                fontWeight: 300,
+                fontSize: "clamp(2rem, 5vw, 3.2rem)",
+                margin: 0,
+                flex: 1,
+                lineHeight: 1.1,
+              }}
+            >
+              {selectedCategory ? selectedCategory.name : "The Collection"}
             </h1>
             {/* Search bar */}
             <div className="relative w-full sm:w-72">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               <Input
                 type="text"
-                placeholder="Search by name or SKU..."
+                placeholder="Search by name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-8 text-sm tracking-wide bg-card border-border"
+                className="pl-9 pr-8 text-sm tracking-wide"
+                style={{ borderRadius: 0, fontFamily: "'Jost', sans-serif", fontSize: "13px" }}
               />
               {searchQuery && (
                 <button
@@ -317,21 +350,37 @@ export default function Catalog() {
         </div>
       </div>
 
-      <div className="flex-1 container py-10">
-        <div className="flex gap-10">
+      <div className="flex-1 container" style={{ paddingTop: "40px", paddingBottom: "80px" }}>
+        <div className="flex gap-12">
           {/* Sidebar — desktop */}
-          <aside className="hidden lg:block w-48 shrink-0">
+          <aside className="hidden lg:block w-44 shrink-0">
             <div className="sticky top-24">
-              <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-4">Collections</p>
-              <ul className="space-y-0.5">
+              <div
+                style={{
+                  fontFamily: "'Jost', sans-serif",
+                  fontSize: "10px",
+                  letterSpacing: "0.28em",
+                  textTransform: "uppercase",
+                  color: "var(--muted-foreground)",
+                  marginBottom: "20px",
+                }}
+              >
+                Collections
+              </div>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
                 <li>
                   <Link href="/catalog">
                     <span
-                      className={`block py-2 text-sm transition-colors cursor-pointer border-b border-border/30 ${
-                        !categorySlug
-                          ? "text-foreground font-semibold"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
+                      className="block cursor-pointer transition-colors"
+                      style={{
+                        fontFamily: "'Jost', sans-serif",
+                        fontSize: "13px",
+                        padding: "9px 0",
+                        borderBottom: "1px solid var(--border)",
+                        color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)",
+                        fontWeight: !categorySlug ? 500 : 400,
+                        letterSpacing: "0.04em",
+                      }}
                     >
                       All Products
                     </span>
@@ -341,11 +390,16 @@ export default function Catalog() {
                   <li key={cat.id}>
                     <Link href={`/catalog?category=${cat.slug}`}>
                       <span
-                        className={`block py-2 text-sm transition-colors cursor-pointer border-b border-border/30 ${
-                          categorySlug === cat.slug
-                            ? "text-foreground font-semibold"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
+                        className="block cursor-pointer transition-colors"
+                        style={{
+                          fontFamily: "'Jost', sans-serif",
+                          fontSize: "13px",
+                          padding: "9px 0",
+                          borderBottom: "1px solid var(--border)",
+                          color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)",
+                          fontWeight: categorySlug === cat.slug ? 500 : 400,
+                          letterSpacing: "0.04em",
+                        }}
                       >
                         {cat.name}
                       </span>
@@ -360,32 +414,53 @@ export default function Catalog() {
           <div className="flex-1 min-w-0">
             {/* Mobile filter bar */}
             <div className="lg:hidden flex items-center justify-between mb-6">
-              <p className="text-sm text-muted-foreground">
+              <span
+                style={{
+                  fontFamily: "'Jost', sans-serif",
+                  fontSize: "12px",
+                  letterSpacing: "0.12em",
+                  color: "var(--muted-foreground)",
+                }}
+              >
                 {allProducts.length}{hasMore ? "+" : ""} items
-              </p>
+              </span>
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="flex items-center gap-2 text-sm border border-border rounded-lg px-4 py-2 hover:bg-card transition-colors"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  border: "1px solid var(--border)",
+                  background: "transparent",
+                  cursor: "pointer",
+                  padding: "9px 16px",
+                  fontFamily: "'Jost', sans-serif",
+                  fontSize: "11px",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "var(--foreground)",
+                }}
               >
-                <SlidersHorizontal className="w-4 h-4" />
+                <SlidersHorizontal className="w-3.5 h-3.5" />
                 Filter
               </button>
             </div>
 
             {/* Mobile sidebar drawer */}
             {sidebarOpen && (
-              <div className="lg:hidden fixed inset-0 z-50 bg-background p-6 overflow-y-auto">
-                <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-lg font-bold">Collections</h3>
-                  <button onClick={() => setSidebarOpen(false)}>
+              <div className="lg:hidden fixed inset-0 z-50 overflow-y-auto" style={{ background: "var(--background)" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 24px 20px", borderBottom: "1px solid var(--border)" }}>
+                  <div style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 300, fontSize: "24px" }}>Collections</div>
+                  <button onClick={() => setSidebarOpen(false)} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px" }}>
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                <ul className="space-y-0">
+                <ul style={{ listStyle: "none", padding: "0 24px", margin: 0 }}>
                   <li>
                     <Link href="/catalog">
                       <span
-                        className="block py-4 text-base border-b border-border cursor-pointer"
+                        className="block cursor-pointer"
+                        style={{ fontFamily: "'Jost', sans-serif", fontSize: "14px", padding: "18px 0", borderBottom: "1px solid var(--border)", letterSpacing: "0.06em", color: "var(--foreground)" }}
                         onClick={() => setSidebarOpen(false)}
                       >
                         All Products
@@ -396,9 +471,8 @@ export default function Catalog() {
                     <li key={cat.id}>
                       <Link href={`/catalog?category=${cat.slug}`}>
                         <span
-                          className={`block py-4 text-base border-b border-border cursor-pointer ${
-                            categorySlug === cat.slug ? "font-semibold" : "text-muted-foreground"
-                          }`}
+                          className="block cursor-pointer"
+                          style={{ fontFamily: "'Jost', sans-serif", fontSize: "14px", padding: "18px 0", borderBottom: "1px solid var(--border)", letterSpacing: "0.06em", color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)", fontWeight: categorySlug === cat.slug ? 500 : 400 }}
                           onClick={() => setSidebarOpen(false)}
                         >
                           {cat.name}
@@ -414,22 +488,22 @@ export default function Catalog() {
             <div className="flex flex-wrap items-center gap-2 mb-6">
               {selectedCategory && (
                 <>
-                  <span className="text-xs tracking-widest uppercase text-muted-foreground">Filtering:</span>
-                  <span className="flex items-center gap-1 bg-card border border-border rounded-full px-3 py-1 text-xs">
+                  <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "10px", letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--muted-foreground)" }}>Filtering:</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", border: "1px solid var(--border)", padding: "4px 12px", fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.10em" }}>
                     {selectedCategory.name}
                     <Link href={debouncedSearch ? `/catalog?q=${encodeURIComponent(debouncedSearch)}` : "/catalog"}>
-                      <X className="w-3 h-3 ml-1 cursor-pointer hover:text-destructive" />
+                      <X className="w-3 h-3 cursor-pointer" style={{ opacity: 0.6 }} />
                     </Link>
                   </span>
                 </>
               )}
               {debouncedSearch && (
                 <>
-                  {!selectedCategory && <span className="text-xs tracking-widest uppercase text-muted-foreground">Search:</span>}
-                  <span className="flex items-center gap-1 bg-card border border-border rounded-full px-3 py-1 text-xs">
+                  {!selectedCategory && <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "10px", letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--muted-foreground)" }}>Search:</span>}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", border: "1px solid var(--border)", padding: "4px 12px", fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.10em" }}>
                     &ldquo;{debouncedSearch}&rdquo;
-                    <button onClick={clearSearch}>
-                      <X className="w-3 h-3 ml-1 cursor-pointer hover:text-destructive" />
+                    <button onClick={clearSearch} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                      <X className="w-3 h-3" style={{ opacity: 0.6 }} />
                     </button>
                   </span>
                 </>
@@ -438,24 +512,21 @@ export default function Catalog() {
 
             {/* Product count — desktop */}
             {allProducts.length > 0 && (
-              <p className="hidden lg:block text-xs text-muted-foreground tracking-widest uppercase mb-6">
+              <div className="hidden lg:block" style={{ fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--muted-foreground)", marginBottom: "24px" }}>
                 {allProducts.length}{hasMore ? "+" : ""} items
-              </p>
+              </div>
             )}
 
             {/* Product grid */}
             {allProducts.length === 0 && !isFetching ? (
-              <div className="text-center py-24 text-muted-foreground">
-                <div className="flex justify-center mb-4 opacity-20">
-                  <DiamondMark className="w-10 h-10" />
+              <div style={{ textAlign: "center", padding: "80px 0", color: "var(--muted-foreground)" }}>
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 300, fontSize: "28px", marginBottom: "12px" }}>
+                  {debouncedSearch ? `No results for "${debouncedSearch}"` : "No pieces found"}
                 </div>
-                <p className="text-sm tracking-widest uppercase">
-                  {debouncedSearch ? `No results for "${debouncedSearch}"` : "No products found"}
-                </p>
                 {debouncedSearch && (
                   <button
                     onClick={clearSearch}
-                    className="mt-4 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
+                    style={{ fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", background: "none", border: "none", cursor: "pointer", color: "var(--muted-foreground)", textDecoration: "underline", textUnderlineOffset: "4px" }}
                   >
                     Clear search
                   </button>
@@ -463,7 +534,7 @@ export default function Catalog() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" style={{ gap: "40px 28px" }}>
                   {allProducts.map((product) => {
                     const images = product.images ? JSON.parse(product.images) : [];
                     const thumb = images[0] || null;
@@ -474,34 +545,74 @@ export default function Catalog() {
                         onClick={saveScroll}
                       >
                         <div className="group cursor-pointer">
-                          <div className="relative overflow-hidden bg-card rounded-lg aspect-square mb-4 border border-border">
+                          {/* Tall 3:4 image */}
+                          <div
+                            style={{
+                              position: "relative",
+                              overflow: "hidden",
+                              background: "var(--muted)",
+                              aspectRatio: "3 / 4",
+                              marginBottom: "16px",
+                            }}
+                          >
                             {thumb ? (
                               <img
                                 src={thumb}
                                 alt={product.name}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)" }}
+                                className="group-hover:scale-105"
                                 loading="lazy"
                                 onError={(e) => {
                                   (e.target as HTMLImageElement).style.display = "none";
-                                  (e.target as HTMLImageElement).nextElementSibling?.classList.remove("hidden");
+                                  const fb = (e.target as HTMLImageElement).nextElementSibling as HTMLElement | null;
+                                  if (fb) fb.style.display = "flex";
                                 }}
                               />
                             ) : null}
-                            <div className={`w-full h-full flex flex-col items-center justify-center text-muted-foreground/20 gap-3 ${thumb ? "hidden" : ""}`}>
-                              <DiamondMark className="w-8 h-8" />
-                              <p className="text-xs tracking-widest uppercase">Sakred</p>
+                            <div
+                              style={{
+                                display: thumb ? "none" : "flex",
+                                width: "100%",
+                                height: "100%",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                position: "absolute",
+                                inset: 0,
+                                fontFamily: "monospace",
+                                fontSize: "11px",
+                                letterSpacing: "0.10em",
+                                color: "var(--muted-foreground)",
+                              }}
+                            >
+                              [ image ]
                             </div>
                           </div>
-                          <div className="space-y-1">
-                            <h3 className="text-sm font-semibold leading-snug group-hover:text-accent transition-colors line-clamp-2">
+                          {/* Product info */}
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
+                            <h3
+                              className="line-clamp-2"
+                              style={{
+                                fontFamily: "'Cormorant Garamond', serif",
+                                fontWeight: 400,
+                                fontSize: "18px",
+                                lineHeight: 1.25,
+                                margin: 0,
+                                flex: 1,
+                              }}
+                            >
                               {product.name}
                             </h3>
-
-                            {product.price ? (
-                              <p className="text-sm font-semibold text-accent">{product.price}</p>
-                            ) : (
-                              <p className="text-xs text-muted-foreground italic">Contact for pricing</p>
-                            )}
+                            <span
+                              style={{
+                                fontFamily: "'Jost', sans-serif",
+                                fontSize: "12px",
+                                color: "var(--muted-foreground)",
+                                whiteSpace: "nowrap",
+                                flexShrink: 0,
+                              }}
+                            >
+                              {product.price || "—"}
+                            </span>
                           </div>
                         </div>
                       </Link>
@@ -509,33 +620,44 @@ export default function Catalog() {
                   })}
                 </div>
 
-                {/* Infinite scroll sentinel — observed by IntersectionObserver */}
+                {/* Infinite scroll sentinel */}
                 <div ref={sentinelRef} className="h-1 w-full" aria-hidden="true" />
 
-                {/* Loading spinner shown while fetching next page */}
+                {/* Loading spinner */}
                 {isFetching && allProducts.length > 0 && (
-                  <div className="flex justify-center py-10">
-                    <div className="w-6 h-6 border-2 border-border border-t-foreground rounded-full animate-spin" />
+                  <div style={{ display: "flex", justifyContent: "center", padding: "40px 0" }}>
+                    <div className="w-5 h-5 border border-border border-t-foreground rounded-full animate-spin" />
                   </div>
                 )}
 
-                {/* Load More button — reliable fallback for when IntersectionObserver doesn't fire */}
+                {/* Load More fallback */}
                 {hasMore && !isFetching && allProducts.length > 0 && (
-                  <div className="flex justify-center mt-10">
+                  <div style={{ display: "flex", justifyContent: "center", marginTop: "48px" }}>
                     <button
                       onClick={() => setOffset((prev) => prev + PAGE_SIZE)}
-                      className="px-8 py-3 text-xs tracking-[0.2em] uppercase border border-border hover:border-foreground hover:text-foreground text-muted-foreground transition-all duration-200"
+                      style={{
+                        padding: "13px 40px",
+                        border: "1px solid var(--border)",
+                        background: "transparent",
+                        cursor: "pointer",
+                        fontFamily: "'Jost', sans-serif",
+                        fontSize: "11px",
+                        letterSpacing: "0.20em",
+                        textTransform: "uppercase",
+                        color: "var(--foreground)",
+                        transition: "border-color 0.2s",
+                      }}
                     >
                       Load More
                     </button>
                   </div>
                 )}
 
-                {/* End of catalog message */}
+                {/* End of catalog */}
                 {!hasMore && allProducts.length > 0 && (
-                  <p className="text-center mt-10 text-xs text-muted-foreground tracking-widest uppercase">
-                    All {allProducts.length} items shown
-                  </p>
+                  <div style={{ textAlign: "center", marginTop: "48px", fontFamily: "'Jost', sans-serif", fontSize: "10px", letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--muted-foreground)" }}>
+                    All {allProducts.length} pieces shown
+                  </div>
                 )}
               </>
             )}
