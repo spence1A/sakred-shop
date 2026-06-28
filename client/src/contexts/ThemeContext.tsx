@@ -23,8 +23,12 @@ export function ThemeProvider({
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
     if (switchable) {
-      const stored = localStorage.getItem("theme");
-      return (stored as Theme) || defaultTheme;
+      const stored = localStorage.getItem("theme") as Theme | null;
+      // If stored value matches defaultTheme or is unset, use defaultTheme.
+      // This ensures a site-wide palette change (dark→light) takes effect
+      // for all visitors rather than being blocked by a stale stored value.
+      if (!stored || stored === defaultTheme) return defaultTheme;
+      return stored;
     }
     return defaultTheme;
   });

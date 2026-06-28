@@ -171,9 +171,9 @@
 - [x] Save checkpoint v17 and deliver
 
 ## Phase 18 — Design Fixes
-- [ ] Switch color palette to warm cream/parchment (light bg, dark text) matching the uploaded design system
-- [ ] Remove "hero — moody styled living room" placeholder text from Home.tsx
-- [ ] Fix cut-off product images (use object-contain or correct aspect ratio)
-- [ ] Fix Callisto duplicate products in catalog (deduplicate query or DB)
-- [ ] Implement bold wood-grain WebGL shader for hero background (domain-warped ring noise, espresso→walnut→brass ramp, animated specular sheen, left-third darker scrim)
-- [ ] Save checkpoint v18 and deliver
+- [x] Switch color palette to warm cream/parchment (light bg, dark text) matching the uploaded design system
+- [x] Remove "hero — moody styled living room" placeholder text from Home.tsx
+- [x] Fix cut-off product images (use object-contain or correct aspect ratio)
+- [x] Fix Callisto duplicate products in catalog (deduplicate query or DB)
+- [x] Implement bold wood-grain WebGL shader for hero background (domain-warped ring noise, espresso→walnut→brass ramp, animated specular sheen, left-third darker scrim)
+- [x] Save checkpoint v18 and deliver
