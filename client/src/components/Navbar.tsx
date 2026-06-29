@@ -448,7 +448,8 @@ export default function Navbar() {
         <div
           aria-hidden="true"
           style={{
-            height: row1Height,
+            // Row 1 height + tabs row height (48px) when tabs are unlocked
+            height: showTabs ? `calc(${row1Height} + 49px)` : row1Height,
             transition: "height 1s cubic-bezier(0.16,1,0.3,1)",
           }}
         />
