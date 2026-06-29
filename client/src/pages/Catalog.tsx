@@ -131,6 +131,110 @@ function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
   );
 }
 
+// ── CatalogCard: product card with image slideshow ──
+type CatalogCardProps = {
+  product: { id: number; name: string; slug: string; images: string | null };
+  images: string[];
+  onSaveScroll: () => void;
+  onAddToCart: () => void;
+};
+
+function CatalogCard({ product, images, onSaveScroll, onAddToCart }: CatalogCardProps) {
+  const [imgIdx, setImgIdx] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+
+  const goNext = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (images.length > 1) setImgIdx((i) => (i + 1) % images.length);
+  };
+  const goPrev = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (images.length > 1) setImgIdx((i) => (i - 1 + images.length) % images.length);
+  };
+
+  const thumb = images[imgIdx] || null;
+
+  return (
+    <div>
+      <Link href={`/product/${product.slug}`} onClick={onSaveScroll}>
+        <div className="group cursor-pointer">
+          {/* Square image with slideshow */}
+          <div
+            style={{ position: "relative", overflow: "hidden", background: "#FFFFFF", aspectRatio: "1 / 1", marginBottom: "14px" }}
+            onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null) return;
+              const dx = e.changedTouches[0].clientX - touchStartX.current;
+              if (Math.abs(dx) > 40) dx < 0 ? setImgIdx((i) => (i + 1) % images.length) : setImgIdx((i) => (i - 1 + images.length) % images.length);
+              touchStartX.current = null;
+            }}
+          >
+            {thumb ? (
+              <img
+                src={thumb}
+                alt={product.name}
+                style={{ width: "100%", height: "100%", objectFit: "contain", transition: "opacity 0.3s ease, transform 1.4s cubic-bezier(0.16,1,0.3,1)" }}
+                className="group-hover:scale-103"
+                loading="lazy"
+              />
+            ) : (
+              <div style={{ display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center", position: "absolute", inset: 0, fontFamily: "monospace", fontSize: "11px", color: "var(--muted-foreground)" }}>[ image ]</div>
+            )}
+            {/* Prev/Next arrows — only show if multiple images */}
+            {images.length > 1 && (
+              <>
+                <button
+                  onClick={goPrev}
+                  aria-label="Previous image"
+                  className="opacity-0 group-hover:opacity-100 transition-opacity"
+                  style={{ position: "absolute", left: "8px", top: "50%", transform: "translateY(-50%)", background: "rgba(255,255,255,0.85)", border: "none", cursor: "pointer", padding: "6px 8px", fontSize: "14px", lineHeight: 1, color: "var(--foreground)" }}
+                >
+                  &#8592;
+                </button>
+                <button
+                  onClick={goNext}
+                  aria-label="Next image"
+                  className="opacity-0 group-hover:opacity-100 transition-opacity"
+                  style={{ position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)", background: "rgba(255,255,255,0.85)", border: "none", cursor: "pointer", padding: "6px 8px", fontSize: "14px", lineHeight: 1, color: "var(--foreground)" }}
+                >
+                  &#8594;
+                </button>
+                {/* Dot indicators */}
+                <div style={{ position: "absolute", bottom: "8px", left: "50%", transform: "translateX(-50%)", display: "flex", gap: "5px" }}>
+                  {images.map((_, i) => (
+                    <span
+                      key={i}
+                      style={{ width: "5px", height: "5px", borderRadius: "50%", background: i === imgIdx ? "var(--foreground)" : "rgba(0,0,0,0.25)", transition: "background 0.2s" }}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+          {/* Product info */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+            <h3 className="line-clamp-2" style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 400, fontSize: "18px", lineHeight: 1.25, margin: 0, flex: 1 }}>
+              {product.name}
+            </h3>
+            <button
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); onAddToCart(); }}
+              className="hover:opacity-60 transition-opacity flex-shrink-0"
+              aria-label={`Add ${product.name} to quote cart`}
+              style={{ background: "none", border: "1px solid var(--border)", cursor: "pointer", padding: "5px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--foreground)" }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--foreground)"; (e.currentTarget as HTMLButtonElement).style.color = "var(--background)"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "none"; (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)"; }}
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </Link>
+    </div>
+  );
+}
+
 export default function Catalog() {
   const search = useSearch();
   const [location] = useLocation();
@@ -347,115 +451,26 @@ export default function Catalog() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" style={{ gap: "32px 20px" }}>
                   {allProducts.map((product) => {
                     const images = product.images ? JSON.parse(product.images) : [];
-                    const thumb = images[0] || null;
                     return (
-                      <Link
+                      <CatalogCard
                         key={product.id}
-                        href={`/product/${product.slug}`}
-                        onClick={saveScroll}
-                      >
-                        <div className="group cursor-pointer">
-                          {/* Square image — fills card width */}
-                          <div
-                            style={{
-                              position: "relative",
-                              overflow: "hidden",
-                              background: "#FFFFFF",
-                              aspectRatio: "1 / 1",
-                              marginBottom: "14px",
-                            }}
-                          >
-                            {thumb ? (
-                              <img
-                                src={thumb}
-                                alt={product.name}
-                                style={{ width: "100%", height: "100%", objectFit: "contain", transition: "transform 1.4s cubic-bezier(0.16,1,0.3,1)" }}
-                                className="group-hover:scale-103"
-                                loading="lazy"
-                                onError={(e) => {
-                                  (e.target as HTMLImageElement).style.display = "none";
-                                  const fb = (e.target as HTMLImageElement).nextElementSibling as HTMLElement | null;
-                                  if (fb) fb.style.display = "flex";
-                                }}
-                              />
-                            ) : null}
-                            <div
-                              style={{
-                                display: thumb ? "none" : "flex",
-                                width: "100%",
-                                height: "100%",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                position: "absolute",
-                                inset: 0,
-                                fontFamily: "monospace",
-                                fontSize: "11px",
-                                letterSpacing: "0.10em",
-                                color: "var(--muted-foreground)",
-                              }}
-                            >
-                              [ image ]
-                            </div>
-                          </div>
-                          {/* Product info */}
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
-                            <h3
-                              className="line-clamp-2"
-                              style={{
-                                fontFamily: "'Cormorant Garamond', serif",
-                                fontWeight: 400,
-                                fontSize: "18px",
-                                lineHeight: 1.25,
-                                margin: 0,
-                                flex: 1,
-                              }}
-                            >
-                              {product.name}
-                            </h3>
-                            {/* Quick-add to cart button */}
-                            <button
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const images = product.images ? JSON.parse(product.images) : [];
-                                addItem({
-                                  productId: product.id,
-                                  quantity: 1,
-                                  productName: product.name,
-                                  productImage: images[0] || undefined,
-                                  productSlug: product.slug,
-                                });
-                                toast.success(`${product.name} added to quote cart`);
-                              }}
-                              className="hover:opacity-60 transition-opacity flex-shrink-0"
-                              aria-label={`Add ${product.name} to quote cart`}
-                              style={{
-                                background: "none",
-                                border: "1px solid var(--border)",
-                                cursor: "pointer",
-                                padding: "5px",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                color: "var(--foreground)",
-                                transition: "border-color 0.2s, background 0.2s",
-                              }}
-                              onMouseEnter={(e) => {
-                                (e.currentTarget as HTMLButtonElement).style.background = "var(--foreground)";
-                                (e.currentTarget as HTMLButtonElement).style.color = "var(--background)";
-                              }}
-                              onMouseLeave={(e) => {
-                                (e.currentTarget as HTMLButtonElement).style.background = "none";
-                                (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)";
-                              }}
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      </Link>
+                        product={product}
+                        images={images}
+                        onSaveScroll={saveScroll}
+                        onAddToCart={() => {
+                          addItem({
+                            productId: product.id,
+                            quantity: 1,
+                            productName: product.name,
+                            productImage: images[0] || undefined,
+                            productSlug: product.slug,
+                          });
+                          toast.success(`${product.name} added to quote cart`);
+                        }}
+                      />
                     );
                   })}
+
                 </div>
 
                 {/* Infinite scroll sentinel */}

@@ -148,13 +148,15 @@ export default function Navbar() {
       >
         {/* ── ROW 1: always visible ── */}
         <div
-          className="container"
           style={{
-            height: `${CATALOG_HEADER_COLLAPSED_H}px`,
+            // Row height animates with the logo: tall when big, collapsed when scrolled
+            height: (isCatalog && !catalogScrolled) ? "clamp(72px, 12vw, 100px)" : `${CATALOG_HEADER_COLLAPSED_H}px`,
+            transition: "height 1s cubic-bezier(0.16,1,0.3,1)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             position: "relative",
+            padding: "0 32px",
           }}
         >
           {/* Invisible placeholder keeps left flex space */}
@@ -350,9 +352,6 @@ export default function Navbar() {
                 </span>
               </Link>
             ))}
-
-            {/* Spacer */}
-            <div style={{ flex: 1 }} />
 
             {/* Search toggle */}
             {!searchOpen ? (

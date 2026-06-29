@@ -1,4 +1,7 @@
 import { trpc } from "@/lib/trpc";
+import { useQuoteCart } from "@/hooks/useQuoteCart";
+import { toast } from "sonner";
+import { Plus } from "lucide-react";
 import { Link } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -18,6 +21,7 @@ const CATEGORY_SLUGS: Record<string, string> = {
 export default function Home() {
   const { data: categories } = trpc.categories.list.useQuery();
   const { data: featuredProducts } = trpc.products.list.useQuery({ limit: 6 });
+  const { addItem } = useQuoteCart();
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--background)", color: "var(--foreground)" }}>
@@ -303,7 +307,7 @@ export default function Home() {
                     </div>
 
                     {/* Product info */}
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
                       <h3
                         style={{
                           fontFamily: "'Cormorant Garamond', serif",
@@ -312,23 +316,33 @@ export default function Home() {
                           lineHeight: 1.2,
                           margin: 0,
                           flex: 1,
-                          paddingRight: "12px",
                         }}
                         className="line-clamp-2"
                       >
                         {product.name}
                       </h3>
-                      <span
-                        style={{
-                          fontFamily: "'Jost', sans-serif",
-                          fontSize: "13px",
-                          color: "var(--muted-foreground)",
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          const imgs = product.images ? JSON.parse(product.images as string) : [];
+                          addItem({
+                            productId: product.id,
+                            quantity: 1,
+                            productName: product.name,
+                            productImage: imgs[0] || undefined,
+                            productSlug: product.slug,
+                          });
+                          toast.success(`${product.name} added to quote cart`);
                         }}
+                        className="hover:opacity-60 transition-opacity flex-shrink-0"
+                        aria-label={`Add ${product.name} to quote cart`}
+                        style={{ background: "none", border: "1px solid var(--border)", cursor: "pointer", padding: "5px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--foreground)" }}
+                        onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--foreground)"; (e.currentTarget as HTMLButtonElement).style.color = "var(--background)"; }}
+                        onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "none"; (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)"; }}
                       >
-                        {product.price || "Contact for pricing"}
-                      </span>
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
                 </Link>
