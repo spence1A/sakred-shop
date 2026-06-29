@@ -149,7 +149,6 @@ export default function Navbar() {
         {/* ── ROW 1: always visible ── */}
         <div
           style={{
-            // Row height animates with the logo: tall when big, collapsed when scrolled
             height: (isCatalog && !catalogScrolled) ? "clamp(72px, 12vw, 100px)" : `${CATALOG_HEADER_COLLAPSED_H}px`,
             transition: "height 1s cubic-bezier(0.16,1,0.3,1)",
             display: "flex",
@@ -159,17 +158,23 @@ export default function Navbar() {
             padding: "0 32px",
           }}
         >
-          {/* Wordmark — always centered on catalog, left-padded on other pages */}
+          {/* Wordmark — centered via absolute on catalog, normal flow on other pages */}
           <Link
             href="/"
-            style={{
+            style={isCatalog ? {
               position: "absolute",
               top: "50%",
-              left: isCatalog ? "50%" : "32px",
-              transform: isCatalog ? "translate(-50%, -50%)" : "translateY(-50%)",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
               zIndex: 3,
               whiteSpace: "nowrap",
               textDecoration: "none",
+            } : {
+              position: "relative",
+              zIndex: 3,
+              whiteSpace: "nowrap",
+              textDecoration: "none",
+              flexShrink: 0,
             }}
           >
             <span
