@@ -206,3 +206,80 @@
 - [x] Catalog: Animated SAKRED wordmark in page header (slides from navbar-left to center)
 - [x] Catalog: Footer wordmark hidden (hideWordmark prop)
 - [x] Save checkpoint v21 and deliver
+
+## Phase 22 — Grain Shader Refinement + Catalog Sticky Header
+- [x] Sharper/thinner grain lines with transparency in WoodGrainCanvas
+- [x] Charcoal hero background
+- [x] Catalog sticky header with scroll-triggered SAKRED wordmark animation
+- [x] Centered collection tabs in catalog header
+- [x] Search bar below collection tabs
+- [x] Save checkpoint v22 and deliver
+
+## Phase 23 — Inverted Shader + Catalog Morphing Navbar
+- [x] WoodGrainCanvas: cream bg + dark grain lines (inverted from charcoal)
+- [x] Hero text: dark on cream
+- [x] Navbar Sakred animates to center on catalog scroll with nav items fading
+- [x] Catalog restored with collection header + inline search toggle
+- [x] Quick-add button on catalog cards
+- [x] Navbar wordmark always position:absolute for smooth CSS transition
+- [x] Save checkpoint v23 and deliver
+
+## Phase 24 — Navbar Full Morph
+- [x] Navbar fully morphs on catalog scroll — Sakred slides from left to center and grows
+- [x] Nav links fade out, collection tabs cross-fade in to replace them
+- [x] Cart stays visible, admin link hides
+- [x] Save checkpoint v24 and deliver
+
+## Phase 25 — Fixed Navbar on Catalog
+- [x] Navbar is now position:fixed on catalog pages so it never scrolls away
+- [x] On scroll: Sakred slides to center and grows, second row with collection tabs slides down
+- [x] Cart stays always visible
+- [x] Spacer div below navbar prevents content overlap
+- [x] Save checkpoint v25 and deliver
+
+## Phase 26 — Approved Shader + Catalog Polish
+- [x] WoodGrainCanvas replaced with exact approved shader spec (cream #F1E9E0 dominant, taupe shadow blooms, linen highlights, film grain, vignette)
+- [x] Catalog Sakred wordmark grows to clamp(40px,7vw,64px) with 1s spring easing
+- [x] Catalog grid and header centered in maxWidth:1400px container
+- [x] Save checkpoint v26 and deliver
+
+## Phase 27 — Wordmark Glitch Fix
+- [x] Fixed Sakred wordmark glitch — on catalog pages logo always centered (left:50% translate(-50%,-50%))
+- [x] Only font-size animates on scroll (no left/transform transition that caused the flash)
+- [x] Nav links fade out with opacity on catalog pages
+- [x] Collection header title block removed entirely
+- [x] Save checkpoint v27 and deliver
+
+## Phase 28 — Reversed Animation + Tab Fix
+- [x] Sakred starts big on catalog load and shrinks on scroll (reversed)
+- [x] Collection tabs always visible on catalog regardless of scroll state — fixes tab-click reset bug
+- [x] Filter chips and item count labels removed entirely
+- [x] Catalog grid centered in max-width:1400px container
+- [x] Save checkpoint v28 and deliver
+
+## Phase 29 — tabsUnlocked Latch
+- [x] tabsUnlocked latch — tabs row hidden on catalog page load, appears once user scrolls past 60px, stays visible permanently
+- [x] Collection tabs row is now centered (justifyContent:center)
+- [x] Save checkpoint v29 and deliver
+
+## Phase 30 — Navbar Tabs Centered + Image Slideshow + Quick-Add
+- [x] Navbar tabs centered in row 2
+- [x] Header row height animates with logo size
+- [x] CatalogCard component with click/swipe image slideshow and dot indicators
+- [x] Homepage featured products: remove pricing text, add quick-add button
+- [x] Save checkpoint v30 and deliver
+
+## Phase 31 — Navbar Height + Logo Position + Slideshow Polish
+- [x] Collapsed navbar height reduced to 44px
+- [x] Sakred logo properly positioned at left:32px on non-catalog pages (position:relative, marginRight:auto)
+- [x] Catalog card image slideshow: no scale on hover, slim semi-transparent edge clickers, dots hidden until first image change, preload images for instant switching
+- [x] Save checkpoint v31 and deliver
+
+## Phase 32 — Catalog Cart/Admin Right Side + Mobile Layout Fix
+- [x] Navbar: Cart/Admin correctly on the right via LEFT flex spacer on catalog pages
+- [x] Navbar: mobile catalog shows only big Sakred on load, Cart fades in on scroll
+- [x] Navbar: hamburger hidden on catalog mobile
+- [x] Catalog: removed duplicate mobile collections row (tabs now in navbar)
+- [x] Catalog: top padding reduced to 24px
+- [x] Mobile audit: Home, ProductDetail, Footer — no overflow/overlap issues found
+- [x] Save checkpoint v32 and deliver

@@ -406,27 +406,7 @@ export default function Catalog() {
 
       <Navbar />
 
-      {/* Mobile-only collections row — desktop collections are in the morphing navbar */}
-      <div className="lg:hidden" style={{ borderBottom: "1px solid var(--border)", background: "var(--background)" }}>
-        <div className="container" style={{ paddingTop: 0, paddingBottom: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", overflowX: "auto", gap: 0 }}>
-            <Link href="/catalog">
-              <span style={{ display: "inline-block", fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", padding: "14px 14px 14px 0", color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)", fontWeight: !categorySlug ? 500 : 400, borderBottom: !categorySlug ? "2px solid var(--foreground)" : "2px solid transparent", whiteSpace: "nowrap" }}>
-                All
-              </span>
-            </Link>
-            {topLevelCats.map((cat) => (
-              <Link key={cat.id} href={`/catalog?category=${cat.slug}`}>
-                <span style={{ display: "inline-block", fontFamily: "'Jost', sans-serif", fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", padding: "14px 12px", color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)", fontWeight: categorySlug === cat.slug ? 500 : 400, borderBottom: categorySlug === cat.slug ? "2px solid var(--foreground)" : "2px solid transparent", whiteSpace: "nowrap" }}>
-                  {cat.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex-1" style={{ paddingTop: "40px", paddingBottom: "80px" }}>
+      <div className="flex-1" style={{ paddingTop: "24px", paddingBottom: "80px" }}>
         <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 24px" }}>
           {/* Main content — full width, no sidebar */}
           <div className="min-w-0">

@@ -85,7 +85,6 @@ export default function Navbar() {
   const { count } = useQuoteCart();
   const [scrolled, setScrolled] = useState(false);
   // Latch: once the user has scrolled past threshold on catalog, keep tabs visible
-  // even if scroll jumps back to 0 (e.g. after clicking a tab which resets scroll position)
   const [tabsUnlocked, setTabsUnlocked] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -98,13 +97,13 @@ export default function Navbar() {
     const onScroll = () => {
       const isScrolled = window.scrollY > 60;
       setScrolled(isScrolled);
-      if (isScrolled) setTabsUnlocked(true); // latch: never goes back to false
+      if (isScrolled) setTabsUnlocked(true);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Reset latch when navigating away from catalog entirely
+  // Reset latch when navigating away from catalog
   useEffect(() => {
     setSearchOpen(false);
     setSearchQuery("");
@@ -121,15 +120,23 @@ export default function Navbar() {
   ];
 
   const isCatalog = location.startsWith("/catalog") && !location.startsWith("/catalog/");
-  // Logo shrinks when scrolled. Tabs show once tabsUnlocked (latch) and stay visible.
-  const catalogScrolled = isCatalog && scrolled; // true = user is currently scrolled = logo small
-  const showTabs = isCatalog && tabsUnlocked;     // true once scrolled, stays true via latch
+  const catalogScrolled = isCatalog && scrolled; // true = user scrolled = logo small
+  const showTabs = isCatalog && tabsUnlocked;    // true once scrolled, stays true via latch
 
   const params = new URLSearchParams(search);
   const categorySlug = params.get("category") || "";
 
-  // On catalog pages the nav is fixed so it never scrolls away
   const navPosition: React.CSSProperties["position"] = isCatalog ? "fixed" : "sticky";
+
+  // Font size for the wordmark
+  const logoFontSize = (isCatalog && !catalogScrolled)
+    ? "clamp(36px, 7vw, 60px)"
+    : "clamp(14px, 2.5vw, 17px)";
+
+  // Row height tracks the logo size
+  const row1Height = (isCatalog && !catalogScrolled)
+    ? "clamp(72px, 12vw, 100px)"
+    : `${CATALOG_HEADER_COLLAPSED_H}px`;
 
   return (
     <>
@@ -146,19 +153,21 @@ export default function Navbar() {
           borderBottom: "1px solid var(--border)",
         }}
       >
-        {/* ── ROW 1: always visible ── */}
+        {/* ── ROW 1 ── */}
         <div
           style={{
-            height: (isCatalog && !catalogScrolled) ? "clamp(72px, 12vw, 100px)" : `${CATALOG_HEADER_COLLAPSED_H}px`,
+            height: row1Height,
             transition: "height 1s cubic-bezier(0.16,1,0.3,1)",
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between",
             position: "relative",
-            padding: "0 32px",
+            padding: "0 24px",
           }}
         >
-          {/* Wordmark — centered via absolute on catalog, normal flow on other pages */}
+          {/* LEFT spacer — only on catalog so Cart/Admin stays right */}
+          {isCatalog && <div style={{ flex: 1 }} />}
+
+          {/* Wordmark */}
           <Link
             href="/"
             style={isCatalog ? {
@@ -175,15 +184,15 @@ export default function Navbar() {
               whiteSpace: "nowrap",
               textDecoration: "none",
               flexShrink: 0,
+              marginRight: "auto",
             }}
           >
             <span
               className="cursor-pointer select-none uppercase"
               style={{
                 fontFamily: "'Cormorant Garamond', serif",
-                // Big on catalog load (not scrolled), shrinks when user scrolls
                 fontWeight: (isCatalog && !catalogScrolled) ? 600 : 500,
-                fontSize: (isCatalog && !catalogScrolled) ? "clamp(40px, 7vw, 64px)" : "clamp(14px, 2.5vw, 17px)",
+                fontSize: logoFontSize,
                 letterSpacing: "0.28em",
                 color: "var(--foreground)",
                 display: "block",
@@ -194,45 +203,50 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Center: nav links — fade out on catalog scroll */}
+          {/* CENTER: nav links — non-catalog desktop only */}
+          {!isCatalog && (
+            <div
+              className="hidden lg:flex items-center gap-7"
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "50%",
+                transform: "translate(-50%, -50%)",
+              }}
+            >
+              {navLinks.map((link) => (
+                <Link key={link.href} href={link.href}>
+                  <span
+                    className="cursor-pointer transition-colors"
+                    style={{
+                      fontFamily: "'Jost', sans-serif",
+                      fontSize: "11px",
+                      letterSpacing: "0.18em",
+                      textTransform: "uppercase",
+                      fontWeight: 400,
+                      color: "var(--muted-foreground)",
+                      paddingBottom: "2px",
+                    }}
+                  >
+                    {link.label}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {/* RIGHT: Cart + Admin — always on the right */}
           <div
-            className="hidden lg:flex items-center gap-7"
+            className="flex items-center gap-4 md:gap-5"
             style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              transform: "translate(-50%, -50%)",
-              pointerEvents: catalogScrolled || isCatalog ? "none" : "auto",
-              opacity: catalogScrolled || isCatalog ? 0 : 1,
-              transition: "opacity 0.5s ease",
+              flexShrink: 0,
+              marginLeft: isCatalog ? 0 : "auto",
+              // On catalog: fade in once scrolled (mobile: always show after scroll)
+              opacity: isCatalog && !catalogScrolled ? 0 : 1,
+              pointerEvents: isCatalog && !catalogScrolled ? "none" : "auto",
+              transition: "opacity 0.6s ease",
             }}
           >
-              {navLinks.map((link) => {
-                const active = location.startsWith("/catalog") && categorySlug === link.slug;
-                return (
-                  <Link key={link.href} href={link.href}>
-                    <span
-                      className="cursor-pointer transition-colors"
-                      style={{
-                        fontFamily: "'Jost', sans-serif",
-                        fontSize: "11px",
-                        letterSpacing: "0.18em",
-                        textTransform: "uppercase",
-                        fontWeight: 400,
-                        color: active ? "var(--foreground)" : "var(--muted-foreground)",
-                        borderBottom: active ? "1px solid var(--foreground)" : "1px solid transparent",
-                        paddingBottom: "2px",
-                      }}
-                    >
-                      {link.label}
-                    </span>
-                  </Link>
-                );
-              })}
-          </div>
-
-          {/* Right: Cart (always) + Admin (fades on catalog scroll) */}
-          <div className="flex items-center gap-4 md:gap-5" style={{ flexShrink: 0 }}>
             {user?.role === "admin" && (
               <Link href="/admin/quotes">
                 <span
@@ -243,9 +257,6 @@ export default function Navbar() {
                     letterSpacing: "0.18em",
                     textTransform: "uppercase",
                     color: "var(--accent)",
-                    opacity: catalogScrolled ? 0 : 1,
-                    pointerEvents: catalogScrolled ? "none" : "auto",
-                    transition: "opacity 0.4s ease",
                   }}
                 >
                   Admin
@@ -273,13 +284,16 @@ export default function Navbar() {
                 </span>
               </span>
             </Link>
-            <button
-              className="lg:hidden p-1.5 hover:opacity-60 transition-opacity"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            {/* Hamburger — only on non-catalog mobile */}
+            {!isCatalog && (
+              <button
+                className="lg:hidden p-1.5 hover:opacity-60 transition-opacity"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label="Toggle menu"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            )}
           </div>
         </div>
 
@@ -294,8 +308,17 @@ export default function Navbar() {
           }}
         >
           <div
-            className="hidden lg:flex"
-            style={{ alignItems: "center", height: "48px", justifyContent: "center", gap: 0 }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              height: "48px",
+              gap: 0,
+              overflowX: "auto",
+              WebkitOverflowScrolling: "touch" as any,
+              scrollbarWidth: "none" as any,
+              padding: "0 16px",
+            }}
           >
             {/* All tab */}
             <Link href="/catalog">
@@ -306,7 +329,7 @@ export default function Navbar() {
                   fontSize: "11px",
                   letterSpacing: "0.18em",
                   textTransform: "uppercase",
-                  padding: "0 16px 0 0",
+                  padding: "0 14px",
                   color: !categorySlug ? "var(--foreground)" : "var(--muted-foreground)",
                   fontWeight: !categorySlug ? 500 : 400,
                   borderBottom: !categorySlug ? "2px solid var(--foreground)" : "2px solid transparent",
@@ -318,6 +341,7 @@ export default function Navbar() {
                 All
               </span>
             </Link>
+
             {topLevelCats.map((cat) => (
               <Link key={cat.id} href={`/catalog?category=${cat.slug}`}>
                 <span
@@ -327,7 +351,7 @@ export default function Navbar() {
                     fontSize: "11px",
                     letterSpacing: "0.18em",
                     textTransform: "uppercase",
-                    padding: "0 16px",
+                    padding: "0 14px",
                     color: categorySlug === cat.slug ? "var(--foreground)" : "var(--muted-foreground)",
                     fontWeight: categorySlug === cat.slug ? 500 : 400,
                     borderBottom: categorySlug === cat.slug ? "2px solid var(--foreground)" : "2px solid transparent",
@@ -347,12 +371,12 @@ export default function Navbar() {
                 onClick={() => { setSearchOpen(true); setTimeout(() => searchInputRef.current?.focus(), 50); }}
                 className="hover:opacity-60 transition-opacity"
                 aria-label="Open search"
-                style={{ background: "none", border: "none", cursor: "pointer", padding: "0 4px", color: "var(--muted-foreground)", display: "flex", alignItems: "center" }}
+                style={{ background: "none", border: "none", cursor: "pointer", padding: "0 8px", color: "var(--muted-foreground)", display: "flex", alignItems: "center" }}
               >
                 <Search className="w-4 h-4" />
               </button>
             ) : (
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "0 8px" }}>
                 <Search className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <input
                   ref={searchInputRef}
@@ -364,7 +388,7 @@ export default function Navbar() {
                     fontFamily: "'Jost', sans-serif",
                     fontSize: "12px",
                     letterSpacing: "0.08em",
-                    width: "180px",
+                    width: "160px",
                     border: "none",
                     borderBottom: "1px solid var(--border)",
                     background: "transparent",
@@ -386,8 +410,8 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile slide-down menu */}
-        {mobileMenuOpen && (
+        {/* Mobile slide-down menu — non-catalog only */}
+        {!isCatalog && mobileMenuOpen && (
           <div className="lg:hidden border-t border-border/60 bg-background">
             <div className="container py-2">
               {navLinks.map((link) => (
@@ -424,8 +448,8 @@ export default function Navbar() {
         <div
           aria-hidden="true"
           style={{
-            height: `${CATALOG_HEADER_COLLAPSED_H}px`,
-            transition: "height 0.8s cubic-bezier(0.16,1,0.3,1)",
+            height: row1Height,
+            transition: "height 1s cubic-bezier(0.16,1,0.3,1)",
           }}
         />
       )}
