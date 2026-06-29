@@ -251,29 +251,6 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Mobile search icon — catalog only, always visible so users can search without scrolling */}
-          {isCatalog && (
-            <button
-              className="lg:hidden flex items-center justify-center"
-              onClick={() => {
-                setSearchOpen(true);
-                setTabsUnlocked(true);
-                setTimeout(() => searchInputRef.current?.focus(), 80);
-              }}
-              aria-label="Open search"
-              style={{
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                color: "var(--foreground)",
-                padding: "4px 8px",
-                flexShrink: 0,
-              }}
-            >
-              <Search className="w-4 h-4" />
-            </button>
-          )}
-
           {/* RIGHT: Cart + Admin — always on the right */}
           <div
             className="flex items-center gap-4 md:gap-5"
