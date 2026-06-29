@@ -1,4 +1,4 @@
-import { Link, useLocation, useSearch } from "wouter";
+import { Link, useLocation, useSearch, useRouter } from "wouter";
 import { Menu, X, Search } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -76,7 +76,7 @@ export const CATALOG_HEADER_COLLAPSED_H = 44; // px — single-row height
 export const CATALOG_HEADER_EXPANDED_H = 88;  // px — two-row height (approx)
 
 export default function Navbar() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const search = useSearch();
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -103,11 +103,21 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Sync local search input with URL ?q= param
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const urlQ = params.get("q") || "";
+    setSearchQuery(urlQ);
+    if (urlQ) setSearchOpen(true);
+  }, [search]);
+
   // Reset latch when navigating away from catalog
   useEffect(() => {
-    setSearchOpen(false);
-    setSearchQuery("");
-    if (!location.startsWith("/catalog")) setTabsUnlocked(false);
+    if (!location.startsWith("/catalog")) {
+      setSearchOpen(false);
+      setSearchQuery("");
+      setTabsUnlocked(false);
+    }
   }, [location]);
 
   const navLinks = [
@@ -383,7 +393,19 @@ export default function Navbar() {
                   type="text"
                   placeholder="Search..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSearchQuery(val);
+                    // Write to URL so Catalog.tsx picks it up
+                    const params = new URLSearchParams(search);
+                    if (val) {
+                      params.set("q", val);
+                    } else {
+                      params.delete("q");
+                    }
+                    // Keep category param if present
+                    setLocation(`/catalog?${params.toString()}`);
+                  }}
                   style={{
                     fontFamily: "'Jost', sans-serif",
                     fontSize: "12px",
@@ -398,7 +420,15 @@ export default function Navbar() {
                   }}
                 />
                 <button
-                  onClick={() => { setSearchOpen(false); setSearchQuery(""); }}
+                  onClick={() => {
+                    setSearchOpen(false);
+                    setSearchQuery("");
+                    // Clear ?q= from URL
+                    const params = new URLSearchParams(search);
+                    params.delete("q");
+                    const qs = params.toString();
+                    setLocation(qs ? `/catalog?${qs}` : "/catalog");
+                  }}
                   className="hover:opacity-60 transition-opacity"
                   aria-label="Close search"
                   style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted-foreground)", padding: 0, display: "flex", alignItems: "center" }}

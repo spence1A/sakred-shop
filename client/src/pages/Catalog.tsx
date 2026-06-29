@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import { useSearch, Link, useLocation } from "wouter";
+import { useSearch, Link, useLocation, useRouter } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -238,9 +238,11 @@ function CatalogCard({ product, images, onSaveScroll, onAddToCart }: CatalogCard
 
 export default function Catalog() {
   const search = useSearch();
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const params = new URLSearchParams(search);
   const categorySlug = params.get("category") || "";
+  // Read search query directly from URL ?q= param (written by Navbar search input)
+  const searchQuery = params.get("q") || "";
 
   const [offset, setOffset] = useState(0);
   const [allProducts, setAllProducts] = useState<any[]>([]);
@@ -249,8 +251,8 @@ export default function Catalog() {
   // Show custom-order popup once per session
   const [showCustomOrderPopup, setShowCustomOrderPopup] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  // debouncedSearch delays the API call so we don't fire on every keystroke
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
   // Quote cart
   const { addItem } = useQuoteCart();
 
@@ -275,7 +277,7 @@ export default function Catalog() {
     setShowCustomOrderPopup(false);
   }, []);
 
-  // Debounce search input (300ms)
+  // Debounce the URL search query (300ms) before firing the API call
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
     return () => clearTimeout(timer);
@@ -394,9 +396,13 @@ export default function Catalog() {
   const topLevelCats = categories?.filter((c) => !c.parentId) || [];
 
   const clearSearch = useCallback(() => {
-    setSearchQuery("");
     setDebouncedSearch("");
-  }, []);
+    // Remove ?q= from URL
+    const p = new URLSearchParams(search);
+    p.delete("q");
+    const qs = p.toString();
+    setLocation(qs ? `/catalog?${qs}` : "/catalog");
+  }, [search, setLocation]);
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--background)", color: "var(--foreground)" }}>
