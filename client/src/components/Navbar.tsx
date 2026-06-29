@@ -1,6 +1,6 @@
 import { Link, useLocation, useSearch, useRouter } from "wouter";
 import { Menu, X, Search } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useQuoteCart } from "@/hooks/useQuoteCart";
 import { trpc } from "@/lib/trpc";
@@ -103,11 +103,17 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Sync local search input with URL ?q= param
+  // Debounce timer ref for URL updates
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync local search input with URL ?q= param (only when URL changes externally)
   useEffect(() => {
     const params = new URLSearchParams(search);
     const urlQ = params.get("q") || "";
-    setSearchQuery(urlQ);
+    // Only sync from URL if the input isn't focused (avoid clobbering while typing)
+    if (document.activeElement !== searchInputRef.current) {
+      setSearchQuery(urlQ);
+    }
     if (urlQ) setSearchOpen(true);
   }, [search]);
 
@@ -243,6 +249,29 @@ export default function Navbar() {
                 </Link>
               ))}
             </div>
+          )}
+
+          {/* Mobile search icon — catalog only, always visible so users can search without scrolling */}
+          {isCatalog && (
+            <button
+              className="lg:hidden flex items-center justify-center"
+              onClick={() => {
+                setSearchOpen(true);
+                setTabsUnlocked(true);
+                setTimeout(() => searchInputRef.current?.focus(), 80);
+              }}
+              aria-label="Open search"
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                color: "var(--foreground)",
+                padding: "4px 8px",
+                flexShrink: 0,
+              }}
+            >
+              <Search className="w-4 h-4" />
+            </button>
           )}
 
           {/* RIGHT: Cart + Admin — always on the right */}
@@ -395,16 +424,20 @@ export default function Navbar() {
                   value={searchQuery}
                   onChange={(e) => {
                     const val = e.target.value;
+                    // Update local state immediately so input feels responsive
                     setSearchQuery(val);
-                    // Write to URL so Catalog.tsx picks it up
-                    const params = new URLSearchParams(search);
-                    if (val) {
-                      params.set("q", val);
-                    } else {
-                      params.delete("q");
-                    }
-                    // Keep category param if present
-                    setLocation(`/catalog?${params.toString()}`);
+                    // Debounce URL update to avoid navigation on every keystroke
+                    // (which resets scroll position and dismisses mobile keyboard)
+                    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+                    searchDebounceRef.current = setTimeout(() => {
+                      const params = new URLSearchParams(search);
+                      if (val) {
+                        params.set("q", val);
+                      } else {
+                        params.delete("q");
+                      }
+                      setLocation(`/catalog?${params.toString()}`);
+                    }, 350);
                   }}
                   style={{
                     fontFamily: "'Jost', sans-serif",
