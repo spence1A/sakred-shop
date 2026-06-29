@@ -141,23 +141,26 @@ type CatalogCardProps = {
 
 function CatalogCard({ product, images, onSaveScroll, onAddToCart }: CatalogCardProps) {
   const [imgIdx, setImgIdx] = useState(0);
+  const [hasChanged, setHasChanged] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   const goNext = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (images.length > 1) setImgIdx((i) => (i + 1) % images.length);
+    if (images.length > 1) { setImgIdx((i) => (i + 1) % images.length); setHasChanged(true); }
   };
   const goPrev = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (images.length > 1) setImgIdx((i) => (i - 1 + images.length) % images.length);
+    if (images.length > 1) { setImgIdx((i) => (i - 1 + images.length) % images.length); setHasChanged(true); }
   };
 
   const thumb = images[imgIdx] || null;
 
   return (
     <div>
+      {/* Preload all images so switching is instant */}
+      {images.slice(1).map((src) => <link key={src} rel="preload" as="image" href={src} />)}
       <Link href={`/product/${product.slug}`} onClick={onSaveScroll}>
         <div className="group cursor-pointer">
           {/* Square image with slideshow */}
@@ -167,7 +170,7 @@ function CatalogCard({ product, images, onSaveScroll, onAddToCart }: CatalogCard
             onTouchEnd={(e) => {
               if (touchStartX.current === null) return;
               const dx = e.changedTouches[0].clientX - touchStartX.current;
-              if (Math.abs(dx) > 40) dx < 0 ? setImgIdx((i) => (i + 1) % images.length) : setImgIdx((i) => (i - 1 + images.length) % images.length);
+              if (Math.abs(dx) > 40) { dx < 0 ? setImgIdx((i) => (i + 1) % images.length) : setImgIdx((i) => (i - 1 + images.length) % images.length); setHasChanged(true); }
               touchStartX.current = null;
             }}
           >
@@ -175,41 +178,39 @@ function CatalogCard({ product, images, onSaveScroll, onAddToCart }: CatalogCard
               <img
                 src={thumb}
                 alt={product.name}
-                style={{ width: "100%", height: "100%", objectFit: "contain", transition: "opacity 0.3s ease, transform 1.4s cubic-bezier(0.16,1,0.3,1)" }}
-                className="group-hover:scale-103"
+                style={{ width: "100%", height: "100%", objectFit: "contain", transition: "opacity 0.15s ease" }}
                 loading="lazy"
               />
             ) : (
               <div style={{ display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center", position: "absolute", inset: 0, fontFamily: "monospace", fontSize: "11px", color: "var(--muted-foreground)" }}>[ image ]</div>
             )}
-            {/* Prev/Next arrows — only show if multiple images */}
+            {/* Slim semi-transparent edge clickers — only if multiple images */}
             {images.length > 1 && (
               <>
                 <button
                   onClick={goPrev}
                   aria-label="Previous image"
                   className="opacity-0 group-hover:opacity-100 transition-opacity"
-                  style={{ position: "absolute", left: "8px", top: "50%", transform: "translateY(-50%)", background: "rgba(255,255,255,0.85)", border: "none", cursor: "pointer", padding: "6px 8px", fontSize: "14px", lineHeight: 1, color: "var(--foreground)" }}
+                  style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "22%", background: "linear-gradient(to right, rgba(255,255,255,0.18), transparent)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "flex-start", paddingLeft: "8px", color: "rgba(0,0,0,0.45)", fontSize: "13px" }}
                 >
-                  &#8592;
+                  ‹
                 </button>
                 <button
                   onClick={goNext}
                   aria-label="Next image"
                   className="opacity-0 group-hover:opacity-100 transition-opacity"
-                  style={{ position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)", background: "rgba(255,255,255,0.85)", border: "none", cursor: "pointer", padding: "6px 8px", fontSize: "14px", lineHeight: 1, color: "var(--foreground)" }}
+                  style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "22%", background: "linear-gradient(to left, rgba(255,255,255,0.18), transparent)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "flex-end", paddingRight: "8px", color: "rgba(0,0,0,0.45)", fontSize: "13px" }}
                 >
-                  &#8594;
+                  ›
                 </button>
-                {/* Dot indicators */}
-                <div style={{ position: "absolute", bottom: "8px", left: "50%", transform: "translateX(-50%)", display: "flex", gap: "5px" }}>
-                  {images.map((_, i) => (
-                    <span
-                      key={i}
-                      style={{ width: "5px", height: "5px", borderRadius: "50%", background: i === imgIdx ? "var(--foreground)" : "rgba(0,0,0,0.25)", transition: "background 0.2s" }}
-                    />
-                  ))}
-                </div>
+                {/* Dot indicators — only after first image change */}
+                {hasChanged && (
+                  <div style={{ position: "absolute", bottom: "8px", left: "50%", transform: "translateX(-50%)", display: "flex", gap: "5px" }}>
+                    {images.map((_, i) => (
+                      <span key={i} style={{ width: "4px", height: "4px", borderRadius: "50%", background: i === imgIdx ? "rgba(0,0,0,0.6)" : "rgba(0,0,0,0.2)", transition: "background 0.2s" }} />
+                    ))}
+                  </div>
+                )}
               </>
             )}
           </div>

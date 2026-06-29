@@ -72,8 +72,8 @@ function NavGrainStrip({ visible }: { visible: boolean }) {
 }
 
 // Exported so Catalog.tsx can read the current header height for top-padding
-export const CATALOG_HEADER_COLLAPSED_H = 56; // px — single-row height
-export const CATALOG_HEADER_EXPANDED_H = 112;  // px — two-row height (approx)
+export const CATALOG_HEADER_COLLAPSED_H = 44; // px — single-row height
+export const CATALOG_HEADER_EXPANDED_H = 88;  // px — two-row height (approx)
 
 export default function Navbar() {
   const [location] = useLocation();
@@ -159,34 +159,17 @@ export default function Navbar() {
             padding: "0 32px",
           }}
         >
-          {/* Invisible placeholder keeps left flex space */}
-          <div
-            aria-hidden="true"
-            style={{
-              visibility: "hidden",
-              fontFamily: "'Cormorant Garamond', serif",
-              fontWeight: 500,
-              fontSize: "clamp(14px, 2.5vw, 17px)",
-              letterSpacing: "0.28em",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-            }}
-          >
-            Sakred
-          </div>
-
-          {/* Wordmark — fixed at left:0 always; on catalog scroll grows in-place via font-size only */}
+          {/* Wordmark — always centered on catalog, left-padded on other pages */}
           <Link
             href="/"
             style={{
               position: "absolute",
               top: "50%",
-              left: isCatalog ? "50%" : "0",
+              left: isCatalog ? "50%" : "32px",
               transform: isCatalog ? "translate(-50%, -50%)" : "translateY(-50%)",
               zIndex: 3,
               whiteSpace: "nowrap",
               textDecoration: "none",
-              // No transition on left/transform — they're set once based on page type, not scroll
             }}
           >
             <span
