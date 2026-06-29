@@ -84,6 +84,9 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const { count } = useQuoteCart();
   const [scrolled, setScrolled] = useState(false);
+  // Latch: once the user has scrolled past threshold on catalog, keep tabs visible
+  // even if scroll jumps back to 0 (e.g. after clicking a tab which resets scroll position)
+  const [tabsUnlocked, setTabsUnlocked] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { data: categories } = trpc.categories.list.useQuery(undefined, {
@@ -92,15 +95,20 @@ export default function Navbar() {
   const topLevelCats = (categories?.filter((c: any) => !c.parentId) || []) as Array<{ id: number; name: string; slug: string }>;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => {
+      const isScrolled = window.scrollY > 60;
+      setScrolled(isScrolled);
+      if (isScrolled) setTabsUnlocked(true); // latch: never goes back to false
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close search when navigating
+  // Reset latch when navigating away from catalog entirely
   useEffect(() => {
     setSearchOpen(false);
     setSearchQuery("");
+    if (!location.startsWith("/catalog")) setTabsUnlocked(false);
   }, [location]);
 
   const navLinks = [
@@ -113,8 +121,9 @@ export default function Navbar() {
   ];
 
   const isCatalog = location.startsWith("/catalog") && !location.startsWith("/catalog/");
-  // On catalog: logo starts BIG, shrinks when scrolled. Tabs are ALWAYS visible on catalog.
-  const catalogScrolled = isCatalog && scrolled; // true = user has scrolled = logo is small
+  // Logo shrinks when scrolled. Tabs show once tabsUnlocked (latch) and stay visible.
+  const catalogScrolled = isCatalog && scrolled; // true = user is currently scrolled = logo small
+  const showTabs = isCatalog && tabsUnlocked;     // true once scrolled, stays true via latch
 
   const params = new URLSearchParams(search);
   const categorySlug = params.get("category") || "";
@@ -284,20 +293,19 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* ── ROW 2: collection tabs + search — always visible on catalog ── */}
+        {/* ── ROW 2: collection tabs + search — appears on first scroll, stays via latch ── */}
         <div
           style={{
             overflow: "hidden",
-            // Always show on catalog pages regardless of scroll state
-            maxHeight: isCatalog ? "48px" : "0",
-            opacity: isCatalog ? 1 : 0,
+            maxHeight: showTabs ? "48px" : "0",
+            opacity: showTabs ? 1 : 0,
             transition: "max-height 0.7s cubic-bezier(0.16,1,0.3,1), opacity 0.5s ease",
-            borderTop: isCatalog ? "1px solid var(--border)" : "none",
+            borderTop: showTabs ? "1px solid var(--border)" : "none",
           }}
         >
           <div
-            className="container hidden lg:flex"
-            style={{ alignItems: "center", height: "48px" }}
+            className="hidden lg:flex"
+            style={{ alignItems: "center", height: "48px", justifyContent: "center", gap: 0 }}
           >
             {/* All tab */}
             <Link href="/catalog">
