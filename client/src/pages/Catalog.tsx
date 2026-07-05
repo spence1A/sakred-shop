@@ -133,7 +133,7 @@ function DiamondMark({ className = "w-5 h-5" }: { className?: string }) {
 
 // ── CatalogCard: product card with image slideshow ──
 type CatalogCardProps = {
-  product: { id: number; name: string; slug: string; images: string | null };
+  product: { id: number; name: string; slug: string; images: string | null; customName?: string | null };
   images: string[];
   onSaveScroll: () => void;
   onAddToCart: () => void;
@@ -177,7 +177,7 @@ function CatalogCard({ product, images, onSaveScroll, onAddToCart }: CatalogCard
             {thumb ? (
               <img
                 src={thumb}
-                alt={product.name}
+                alt={product.customName ?? product.name}
                 style={{ width: "100%", height: "100%", objectFit: "contain", transition: "opacity 0.15s ease" }}
                 loading="lazy"
               />
@@ -217,12 +217,12 @@ function CatalogCard({ product, images, onSaveScroll, onAddToCart }: CatalogCard
           {/* Product info */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
             <h3 className="line-clamp-2" style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 400, fontSize: "18px", lineHeight: 1.25, margin: 0, flex: 1 }}>
-              {product.name}
+              {product.customName ?? product.name}
             </h3>
             <button
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); onAddToCart(); }}
               className="hover:opacity-60 transition-opacity flex-shrink-0"
-              aria-label={`Add ${product.name} to quote cart`}
+              aria-label={`Add ${product.customName ?? product.name} to quote cart`}
               style={{ background: "none", border: "1px solid var(--border)", cursor: "pointer", padding: "5px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--foreground)" }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--foreground)"; (e.currentTarget as HTMLButtonElement).style.color = "var(--background)"; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "none"; (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)"; }}
@@ -445,14 +445,15 @@ export default function Catalog() {
                         images={images}
                         onSaveScroll={saveScroll}
                         onAddToCart={() => {
+                          const displayName = product.customName ?? product.name;
                           addItem({
                             productId: product.id,
                             quantity: 1,
-                            productName: product.name,
+                            productName: displayName,
                             productImage: images[0] || undefined,
                             productSlug: product.slug,
                           });
-                          toast.success(`${product.name} added to quote cart`);
+                          toast.success(`${displayName} added to quote cart`);
                         }}
                       />
                     );

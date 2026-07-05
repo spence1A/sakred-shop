@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `customName` varchar(500);

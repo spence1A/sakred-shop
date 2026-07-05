@@ -282,7 +282,7 @@ export default function Home() {
                       {images[0] ? (
                         <img
                           src={images[0]}
-                          alt={product.name}
+                          alt={product.customName ?? product.name}
                           style={{ width: "100%", height: "100%", objectFit: "contain", transition: "transform 1.4s cubic-bezier(0.16,1,0.3,1)" }}
                           className="group-hover:scale-103"
                           loading="lazy"
@@ -319,24 +319,25 @@ export default function Home() {
                         }}
                         className="line-clamp-2"
                       >
-                        {product.name}
+                        {product.customName ?? product.name}
                       </h3>
                       <button
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
                           const imgs = product.images ? JSON.parse(product.images as string) : [];
+                          const displayName = product.customName ?? product.name;
                           addItem({
                             productId: product.id,
                             quantity: 1,
-                            productName: product.name,
+                            productName: displayName,
                             productImage: imgs[0] || undefined,
                             productSlug: product.slug,
                           });
-                          toast.success(`${product.name} added to quote cart`);
+                          toast.success(`${displayName} added to quote cart`);
                         }}
                         className="hover:opacity-60 transition-opacity flex-shrink-0"
-                        aria-label={`Add ${product.name} to quote cart`}
+                        aria-label={`Add ${product.customName ?? product.name} to quote cart`}
                         style={{ background: "none", border: "1px solid var(--border)", cursor: "pointer", padding: "5px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--foreground)" }}
                         onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--foreground)"; (e.currentTarget as HTMLButtonElement).style.color = "var(--background)"; }}
                         onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "none"; (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)"; }}

@@ -300,16 +300,18 @@ export default function ProductDetail() {
     ? product.shortDesc.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0 && !/^contact us$/i.test(l))
     : parsed.shortLines;
 
+  const displayName = product.customName ?? product.name;
+
   const handleAddToCart = () => {
     addItem({
       productId: product.id,
       quantity,
-      productName: product.name,
+      productName: displayName,
       productImage: images[0] || undefined,
       productSlug: product.slug,
     });
     setAdded(true);
-    toast.success(`Added to quote cart`, { description: product.name });
+    toast.success(`Added to quote cart`, { description: displayName });
     setTimeout(() => setAdded(false), 2000);
   };
 
@@ -348,7 +350,7 @@ export default function ProductDetail() {
                 <>
                   <img
                     src={images[selectedImageIndex]}
-                    alt={product.name}
+                    alt={displayName}
                     className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
                     onLoad={(e) => {
                       const img = e.target as HTMLImageElement;
@@ -406,7 +408,7 @@ export default function ProductDetail() {
               Sakred Collection
             </p>
 
-            <h1 className="font-serif font-light mb-4 leading-[1.05]" style={{fontSize:'clamp(1.8rem,3.5vw,2.8rem)'}}>{product.name}</h1>
+            <h1 className="font-serif font-light mb-4 leading-[1.05]" style={{fontSize:'clamp(1.8rem,3.5vw,2.8rem)'}}>{displayName}</h1>
 
             {/* Price */}
             {product.price ? (

@@ -53,6 +53,7 @@ export const products = mysqlTable("products", {
   price: varchar("price", { length: 100 }),
   images: text("images"), // JSON array of image URLs
   additionalInfo: text("additionalInfo"), // JSON object
+  customName: varchar("customName", { length: 500 }), // Public display name (overrides name on storefront)
   categoryId: int("categoryId"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
