@@ -9,6 +9,7 @@ import {
   getProductsByCategory,
   getProductBySlug,
   getAllProducts,
+  getNewestProducts,
   createQuoteRequest,
   getQuoteRequestByUid,
   getQuoteItems,
@@ -64,6 +65,12 @@ export const appRouter = router({
           return getProductsByCategory(resolvedCategoryId, input.limit, input.offset, input.search);
         }
         return getAllProducts(input.limit, input.offset, input.search);
+      }),
+
+    newest: publicProcedure
+      .input(z.object({ limit: z.number().default(6) }))
+      .query(async ({ input }) => {
+        return getNewestProducts(input.limit);
       }),
 
     getBySlug: publicProcedure

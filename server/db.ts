@@ -140,6 +140,12 @@ export async function getAllProducts(limit = 50, offset = 0, search?: string) {
   return db.select().from(products).orderBy(asc(products.id)).limit(limit).offset(offset);
 }
 
+export async function getNewestProducts(limit = 6) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(products).orderBy(desc(products.createdAt)).limit(limit);
+}
+
 export async function createQuoteRequest(data: InsertQuoteRequest) {
   const db = await getDb();
   if (!db) throw new Error('Database not available');

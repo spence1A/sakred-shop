@@ -20,7 +20,7 @@ const CATEGORY_SLUGS: Record<string, string> = {
 
 export default function Home() {
   const { data: categories } = trpc.categories.list.useQuery();
-  const { data: featuredProducts } = trpc.products.list.useQuery({ limit: 6 });
+  const { data: featuredProducts } = trpc.products.newest.useQuery({ limit: 6 });
   const { addItem } = useQuoteCart();
 
   return (
