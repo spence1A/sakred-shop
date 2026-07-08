@@ -134,6 +134,7 @@ export const appRouter = router({
             quantity: item.quantity,
             productSnapshot: JSON.stringify({
               name: product.name,
+              customName: product.customName ?? null,
               sku: product.sku,
               price: product.price,
               images: images,

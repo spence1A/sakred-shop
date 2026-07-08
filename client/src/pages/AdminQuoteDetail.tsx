@@ -232,7 +232,16 @@ function AdminQuoteDetailInner() {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-sm mb-1">{snapshot.name || "Unknown Product"}</h3>
+                      {/* Custom display name (public) */}
+                      <h3 className="font-semibold text-sm mb-0.5">
+                        {snapshot.customName || snapshot.name || "Unknown Product"}
+                      </h3>
+                      {/* Original private name — only visible in admin */}
+                      {snapshot.customName && snapshot.customName !== snapshot.name && (
+                        <p className="text-xs text-muted-foreground/50 italic mb-1">
+                          Internal: {snapshot.name}
+                        </p>
+                      )}
                       {snapshot.sku && (
                         <p className="text-xs text-muted-foreground/60 tracking-wide mb-1">SKU: {snapshot.sku}</p>
                       )}

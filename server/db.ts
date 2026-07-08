@@ -103,7 +103,7 @@ export async function getProductsByCategory(categoryId: number, limit = 50, offs
     return db
       .select()
       .from(products)
-      .where(and(eq(products.categoryId, categoryId), or(like(products.name, pattern), like(products.sku, pattern))))
+      .where(and(eq(products.categoryId, categoryId), or(like(products.name, pattern), like(products.sku, pattern), like(products.customName, pattern))))
       .orderBy(asc(products.id))
       .limit(limit)
       .offset(offset);
@@ -132,7 +132,7 @@ export async function getAllProducts(limit = 50, offset = 0, search?: string) {
     return db
       .select()
       .from(products)
-      .where(or(like(products.name, pattern), like(products.sku, pattern)))
+      .where(or(like(products.name, pattern), like(products.sku, pattern), like(products.customName, pattern)))
       .orderBy(asc(products.id))
       .limit(limit)
       .offset(offset);
